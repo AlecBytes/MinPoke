@@ -11,6 +11,7 @@ run() {
         "${PLATFORM:-unknown}" "${MY_MODEL:-unknown}" "${MIYOO_VERSION:-unknown}"
     cd -- "$PAK_DIR" || return 1
     export SDL_HIDE_BATTERY=1
+    export MINPOKE_DATA_ROOT="$PAK_DIR/data"
     ./minpoke
     status=$?
     printf 'MinPoke exit status: %s\n' "$status"

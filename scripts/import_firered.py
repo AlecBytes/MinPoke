@@ -1,0 +1,121 @@
+"""Generate the English FireRed pack from the pinned PokéAPI CSV inputs."""
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+REVISION = "5787c890a4d0650e4c624bf1d17e5e7286b4500c"
+UPSTREAM = f"https://raw.githubusercontent.com/PokeAPI/pokeapi/{REVISION}"
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_json(path, value):
+    path.write_bytes((json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+
+
+def generate(source, output):
+    def rows(table):
+        with (source / f"{table}.csv").open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    language = next(row["id"] for row in rows("languages") if row["identifier"] == "en")
+    dex_ids = {row["identifier"]: row["id"] for row in rows("pokedexes")}
+    by_dex = {}
+    for name, count in [("kanto", 151), ("national", 386)]:
+        entries = [
+            (int(row["pokedex_number"]), row["species_id"])
+            for row in rows("pokemon_dex_numbers")
+            if row["pokedex_id"] == dex_ids[name] and 1 <= int(row["pokedex_number"]) <= count
+        ]
+        entries.sort()
+        if [i for i, _ in entries] != list(range(1, count + 1)) or len({s for _, s in entries}) != count:
+            raise ValueError(f"Unexpected {name} membership")
+        by_dex[name] = entries
+
+    ids = {r["id"]: r["identifier"] for r in rows("pokemon_species")}
+    names = {r["pokemon_species_id"]: r["name"] for r in rows("pokemon_species_names")
+             if r["local_language_id"] == language}
+    defaults = {r["species_id"]: r["id"] for r in rows("pokemon") if r["is_default"] == "1"}
+    type_ids = {r["id"]: r["identifier"] for r in rows("types")}
+    type_names = {r["type_id"]: r["name"] for r in rows("type_names")
+                  if r["local_language_id"] == language}
+
+    # A historical entry describes the entire type set through its last generation.
+    # The earliest cutoff >= III therefore takes precedence over the current set.
+    typing = {}
+    for table in ("pokemon_types", "pokemon_types_past"):
+        for row in rows(table):
+            cutoff = int(row.get("generation_id", 999))
+            if cutoff >= 3:
+                typing.setdefault(row["pokemon_id"], {}).setdefault(cutoff, []).append(
+                    (int(row["slot"]), row["type_id"])
+                )
+
+    national = {species for _, species in by_dex["national"]}
+    if not {species for _, species in by_dex["kanto"]} <= national:
+        raise ValueError("Kanto contains a species outside the FireRed National Dex")
+    types_used = set()
+    species = []
+    for _, key in by_dex["national"]:
+        history = typing[defaults[key]]
+        types = [t for _, t in sorted(history[min(history)])]
+        types_used.update(types)
+        species.append({"id": ids[key], "name": names[key], "types": [type_ids[t] for t in types]})
+
+    by_id = {s["id"]: s for s in species}
+    checks = {
+        "clefairy": ["normal"], "magnemite": ["electric", "steel"],
+        "charizard": ["fire", "flying"], "gardevoir": ["psychic"],
+    }
+    for key, expected in checks.items():
+        if by_id[key]["types"] != expected:
+            raise ValueError(f"Generation III typing mismatch for {key}")
+    if "fairy" in [type_ids[t] for t in types_used] or len(types_used) != 17:
+        raise ValueError("Unexpected Generation III types")
+    if (by_id["nidoran-f"]["name"], by_id["nidoran-m"]["name"]) != ("Nidoran♀", "Nidoran♂"):
+        raise ValueError("Unexpected Nidoran display names")
+    output.mkdir(parents=True, exist_ok=True)
+    write_json(output / "manifest.json", {
+        "schema_version": 1, "id": "firered", "name": "Pokémon FireRed",
+        "game_version": "Original English FireRed (Generation III; FireRed/LeafGreen version group)",
+        "language": "en", "data_revision": "1", "sections": ["pokedex"],
+        "provenance": f"PokéAPI CSV {REVISION}; see POKEAPI-LICENSE.md",
+    })
+    write_json(output / "pokemon.json", {
+        "types": [{"id": type_ids[t], "name": type_names[t]} for t in sorted(types_used, key=int)],
+        "species": species,
+        "dexes": [{"id": dex, "name": dex.title(), "entries": [
+            {"species": ids[s], "number": num} for num, s in entries
+        ]} for dex, entries in by_dex.items()],
+    })
+    (output / "POKEAPI-LICENSE.md").write_bytes((source / "LICENSE.md").read_bytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", required=True, type=Path, help="Directory containing pinned CSVs and LICENSE.md")
+    parser.add_argument("--fetch", action="store_true", help="Download missing pinned inputs to --source")
+    parser.add_argument("--output", type=Path, default=ROOT / "data/firered")
+    args = parser.parse_args()
+    inputs = json.loads((ROOT / "scripts/firered-inputs.json").read_text(encoding="utf-8"))
+    for name, expected in inputs.items():
+        local = args.source / name
+        if args.fetch and not local.is_file():
+            local.parent.mkdir(parents=True, exist_ok=True)
+            url = f"{UPSTREAM}/{name}" if name == "LICENSE.md" else f"{UPSTREAM}/data/v2/csv/{name}"
+            with urlopen(url, timeout=60) as response:
+                local.write_bytes(response.read())
+        if not local.is_file() or digest(local) != expected:
+            parser.error(f"Missing or mismatched pinned input {local}")
+    generate(args.source, args.output)
+
+
+if __name__ == "__main__":
+    main()

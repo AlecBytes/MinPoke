@@ -184,12 +184,18 @@ impl Video {
             }
             Ok(match raw.kind {
                 KEY_DOWN => match raw.key.keysym.sym {
-                    273 => Event::Action(Action::Up),              // Up
-                    274 => Event::Action(Action::Down),            // Down
-                    32 => Event::Action(Action::Accept),           // Space (A)
-                    306 if miyoo => Event::Action(Action::Back),   // Left Ctrl (B)
-                    13 if !miyoo => Event::Action(Action::Accept), // Return
-                    27 if !miyoo => Event::Action(Action::Back),   // Escape
+                    273 => Event::Action(Action::Up),                 // Up
+                    274 => Event::Action(Action::Down),               // Down
+                    276 => Event::Action(Action::Scope),              // Left
+                    275 => Event::Action(Action::Order),              // Right
+                    101 if miyoo => Event::Action(Action::PageUp),    // E (L1)
+                    116 if miyoo => Event::Action(Action::PageDown),  // T (R1)
+                    280 if !miyoo => Event::Action(Action::PageUp),   // Page Up
+                    281 if !miyoo => Event::Action(Action::PageDown), // Page Down
+                    32 => Event::Action(Action::Accept),              // Space (A)
+                    306 if miyoo => Event::Action(Action::Back),      // Left Ctrl (B)
+                    13 if !miyoo => Event::Action(Action::Accept),    // Return
+                    27 if !miyoo => Event::Action(Action::Back),      // Escape
                     _ => Event::Ignored,
                 },
                 ACTIVE | EXPOSE => Event::Redraw,

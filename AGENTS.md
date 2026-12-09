@@ -6,7 +6,7 @@ MinPoke is a native, offline, controller-first Pokémon reference application fo
 Read the assigned GitHub issue first. Read [product direction](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [MinUI development](docs/MINUI-DEVELOPMENT.md), [references](docs/REFERENCES.md) and [testing](docs/TESTING.md) as relevant. The issue defines the current deliverable; the roadmap is not authorization to implement later features.
 
 ## Engineering
-- Rust and Cargo are the primary stack. Prefer native SDL2 with device-compatible bindings; verify the actual backend and ABI before committing to an integration. Explain significant departures before introducing them.
+- Rust and Cargo are the primary stack. Preserve the verified MinUI SDL 1.2 and ARM hard-float integration. Explain significant departures before introducing them.
 - Keep menu/navigation logic testable without hardware. Keep platform, rendering and input boundaries simple; avoid unnecessary layers and dependencies.
 - Design for a small screen, physical buttons, readable text and fast offline startup. Never require touch, a network connection, or a browser.
 - Prefer reproducible pinned builds. Commit Cargo.lock for the application. Document build/package commands and required toolchain versions. Never commit build outputs, credentials, proprietary SDK binaries or unlicensed assets.
@@ -22,5 +22,5 @@ Read the assigned GitHub issue first. Read [product direction](docs/PRODUCT.md),
 - Update README and relevant docs with verified findings and decisions. Do not describe proposed commands as working until tested.
 - Preserve the repository LICENSE. Review dependency/source/asset terms separately; public visibility is not permission to copy.
 
-## First milestone
-Issue #1 is a compatibility proof: one screen, placeholder menu, input and clean exit. No database, Pokémon assets, real guide pages, networking, complex UI toolkit, or feature expansion. Deliver an installable PAK for Alec to test on both devices.
+## Current milestone
+Issue #4 adds the offline FireRed Pokédex list and minimal details, versioned data packs, and a test PAK for both handhelds. Keep data import outside the app and each pack self-contained. Later features need their own issues.

@@ -20,6 +20,10 @@ Use references for investigation, not automatic dependency selection or permissi
 | [Rust platform support](https://doc.rust-lang.org/rustc/platform-support.html) | Target support and minimum runtime requirements. |
 | [Cargo configuration](https://doc.rust-lang.org/cargo/reference/config.html) | Target-specific linker, flags and build configuration. |
 
+## FireRed data
+
+The pinned PokéAPI CSV snapshot supplies species, display names, dex membership, default forms and historical types. The FireRed reference supplies an independent check of the generated data. [Sources and verification](FIRERED-DATA.md)
+
 ## Later milestones (research candidates only)
 - [Yorisoft/pokedex_miyoo](https://github.com/Yorisoft/pokedex_miyoo) — Retrodex, a C++/SDL2 Pokémon guide targeting OnionOS. UX and data-model inspiration; do not reuse code without verifying permission.
 - [veekun/pokedex](https://github.com/veekun/pokedex) and [PokeAPI/pokeapi](https://github.com/PokeAPI/pokeapi) — structured Pokémon data candidates; validate FireRed version-specific coverage and data/asset licensing before import.

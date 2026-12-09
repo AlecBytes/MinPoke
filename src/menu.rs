@@ -4,6 +4,10 @@ const EXIT: usize = ITEMS.len() - 1;
 pub enum Action {
     Up,
     Down,
+    Scope,
+    Order,
+    PageUp,
+    PageDown,
     Accept,
     Back,
 }
@@ -25,6 +29,7 @@ impl Menu {
                 return false;
             }
             Action::Accept | Action::Back => return true,
+            Action::Scope | Action::Order | Action::PageUp | Action::PageDown => return false,
         };
         self.activated = None;
         false

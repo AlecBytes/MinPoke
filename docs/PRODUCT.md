@@ -18,10 +18,9 @@ A quick-reference companion that feels natural on MinUI handhelds. The user can 
 
 ## Milestones (provisional)
 1. **0.0.1 / issue #1**: Native launch, one placeholder menu, button input, clean exit and hardware validation.
-2. UI foundation: simple reusable navigation, lists and tabs.
-3. Pokédex browsing and FireRed data import.
-4. Pokémon details, level-up moves and evolution navigation.
-5. Interactive type matchups.
-6. Additional reference modules and polish, as separately scoped.
+2. **0.0.2 / issue #4**: Offline FireRed Kanto and National Pokédex, sorting, type details and versioned game packs.
+3. Pokémon details, level-up moves and evolution navigation.
+4. Interactive type matchups.
+5. Additional reference modules and polish, as separately scoped.
 
-Only the assigned issue authorizes implementation. No real Pokémon data or artwork in the proof of concept.
+Only the assigned issue authorizes implementation. Dex membership describes the scope of the reference list. Encounter availability is a separate feature.

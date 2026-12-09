@@ -1,4 +1,4 @@
 MinPoke is distributed under the GNU General Public License version 3.
 The project source and build instructions are available at
-https://github.com/AlecBytes/MinPoke. For the 0.0.1 test build, see the
-pull request and build linked from https://github.com/AlecBytes/MinPoke/issues/1.
+https://github.com/AlecBytes/MinPoke. For the 0.0.2 test build, see the
+pull request and build linked from https://github.com/AlecBytes/MinPoke/issues/4.
