@@ -71,7 +71,7 @@ def compile_pack(directory):
     details = load(directory, "details", {})
     extra = load(directory, "guide", {})
     require("details" not in manifest["sections"] or details, "Missing declared detail section")
-    require("guide" not in manifest["sections"] or extra, "Missing declared guide section")
+    require(not extra or extra["schema_version"] == 1, "Unsupported guide supplement version")
     species = catalog["species"]
     species_id = index(species)
     require(0 < len(species) <= 512, "Species count outside UI capacity")
@@ -132,6 +132,7 @@ def compile_pack(directory):
         require([r[2] for r in rows] == sorted(r[2] for r in rows), f"Unsorted level-up rows: {key}")
         rows += sorted(raw_methods.get(key, []), key=lambda row: (METHODS.index(row[1]), row[2]))
         require(len(rows) == len({tuple(row) for row in rows}), f"Duplicate learn entries: {key}")
+        bounded(len(rows), 0, 512)
         for move, method, value in rows:
             method_id = METHODS.index(method)
             if method_id:
@@ -228,13 +229,14 @@ def compile_pack(directory):
     unavailable = extra.get("unavailable", {})
     require(set(unavailable) <= set(species_id), "Unknown unavailable species")
     require(not any(encounter_lookup[species_id[key]] for key in unavailable), "Availability contradicts known locations")
+    move_names = [row["name"].casefold() for row in moves.values()]
     tables = [
         ("Species", "species", species_rows), ("Move", "moves", move_rows),
         ("Learn", "learns", learns), ("Learner", "learners", learners),
         ("Evolution", "evolutions", evolutions), ("Id", "families", families),
         ("Id", "species_encounters", species_encounters),
         ("Id", "species_az", sorted(range(len(species)), key=lambda i: (species[i]["name"].casefold(), numbers[i]))),
-        ("Id", "moves_az", sorted(range(len(moves)), key=lambda i: list(moves.values())[i]["name"].casefold())),
+        ("Id", "moves_az", sorted(range(len(moves)), key=move_names.__getitem__)),
         ("Text", "types", types), ("Dex", "dexes", dexes),
         ("DexEntry", "dex_entries", dex_entries), ("Id", "numbers", numbers),
         ("Area", "areas", areas), ("AreaMethod", "methods", methods),

@@ -100,12 +100,6 @@ struct Line
     }
 };
 
-bool cycle_button(Button button)
-{
-    return button == Button::left || button == Button::right ||
-           button == Button::l || button == Button::r;
-}
-
 bool learn_group(int method, int group)
 {
     return !group || (group == 1 && method == level_up) ||
@@ -482,7 +476,7 @@ void App::press(Button button)
             return;
         }
     }
-    if(p.view == View::move && (cycle_button(button) || button == Button::start))
+    if(p.view == View::move && (button == Button::left || button == Button::right || button == Button::start))
     {
         p.tab ^= 1;
         p.selection = p.top = 0;
@@ -658,7 +652,7 @@ void App::header(Frame& frame, Page& p)
     case View::move:
         heading.add(_pack.text(_pack.moves[p.id].name));
         subtitle.add(p.tab ? "Known compatible species" : "FireRed move data");
-        hint = p.tab ? "A Species   </> Info  B Back" : "</> Learners      B Back";
+        hint = p.tab ? "A Species </> Info L/R Page" : "</> Learners      B Back";
         break;
     case View::area:
     {
@@ -691,8 +685,17 @@ void App::header(Frame& frame, Page& p)
         break;
     default: break;
     }
-    frame.put(1, 1, title, banner, 28);
-    wrapped(frame, 2, sub, muted);
+    if(heading.size > 28)
+    {
+        frame.fill(2, banner);
+        wrapped(frame, 1, title, banner);
+        frame.put(3, 1, sub, muted, 28);
+    }
+    else
+    {
+        frame.put(1, 1, title, banner, 28);
+        wrapped(frame, 2, sub, muted);
+    }
     frame.put(19, 1, _stack_full ? "Trail full. Press B to back." : hint, footer, 28);
 }
 
@@ -825,7 +828,7 @@ void App::help(Frame& frame)
         "B/Start/R   View results", "", "Species </> Tabs", "L/R         Evolution family",
         "Start       Learn method", "", "Exit from the emulator menu.",
     };
-    for(int i = 0; i < 15; ++i) { frame.put(4 + i, 1, help_lines[i], body); }
+    for(int i = 0; i < 14; ++i) { frame.put(4 + i, 1, help_lines[i], body); }
     frame.put(18, 1, help_lines[15], body);
 }
 

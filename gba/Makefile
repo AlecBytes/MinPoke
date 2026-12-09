@@ -8,7 +8,7 @@ AUDIOBACKEND := null
 DMGAUDIOBACKEND := null
 ROMTITLE := MINPOKE
 ROMCODE := MNPK
-USERCXXFLAGS := -Wall -Wextra
+USERCXXFLAGS := -Wall -Wextra -fno-tree-loop-distribute-patterns
 ifndef LIBBUTANOABS
 export LIBBUTANOABS := $(realpath $(LIBBUTANO))
 endif

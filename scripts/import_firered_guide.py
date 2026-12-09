@@ -27,7 +27,7 @@ VARIABLE = {
     "present", "psywave", "return", "revenge", "reversal", "rollout", "spit-up",
     "triple-kick", "water-spout", "weather-ball", "ice-ball",
 }
-NEVER_MISS = {"aerial-ace", "faint-attack", "magical-leaf", "shadow-punch",
+NEVER_MISS = {"aerial-ace", "feint-attack", "magical-leaf", "shadow-punch",
               "shock-wave", "swift", "vital-throw"}
 SPECIAL = {"fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"}
 CONDITIONS = {
@@ -273,6 +273,10 @@ def encounter_areas(rows, species, reference):
     for area in sorted(encounters.keys() | acquisitions.keys(), key=int):
         parent = parents[definitions[area]["location_id"]]
         name = names.get(area, parent)
+        if re.match(r"^Road \d", name):
+            name = re.sub(r"^Road (\d+)", parent, name)
+        if name.startswith("Victory Road 2"):
+            name = name.replace("Victory Road 2", "Victory Road", 1)
         access = "Postgame" if re.search(
             r"Cerulean Cave|Tanoby|Dotted Hole|Altering Cave|Four Island|Five Island|Six Island|Seven Island",
             name + " " + parent, re.I,
@@ -328,6 +332,7 @@ def main():
     species = {row["id"]: row for row in catalog["species"]}
     moves = read_json(data / "details.json")["moves"]
     supplement = {
+        "schema_version": 1,
         "matrix": chart([row["id"] for row in catalog["types"] if row["id"] != "unknown"],
                         rows, args.reference),
         "move_metadata": move_metadata(moves, rows, args.reference),
