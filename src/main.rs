@@ -1,10 +1,12 @@
 mod browse;
+mod detail;
 mod frame;
 mod menu;
 mod pack;
 mod sdl;
 
 use browse::{Browse, ROWS};
+use detail::Detail;
 use frame::Frame;
 use menu::{Action, Menu};
 use pack::Pack;
@@ -16,7 +18,7 @@ use std::time::Instant;
 enum Screen {
     Home,
     List,
-    Detail,
+    Detail(Detail),
     Error,
 }
 
@@ -54,6 +56,8 @@ fn run() -> Result<(), String> {
     let mut screen = Screen::Home;
     let mut browse = None;
     let mut opening = None;
+    let mut opening_detail = None;
+    let mut first_detail = true;
     let mut first_frame = true;
     let mut redraw = true;
 
@@ -62,7 +66,9 @@ fn run() -> Result<(), String> {
             match (&screen, &browse) {
                 (Screen::Home, _) => frame.draw(&menu, version, miyoo),
                 (Screen::List, Some(list)) => frame.draw_list(list, miyoo),
-                (Screen::Detail, Some(list)) => frame.draw_detail(list, miyoo),
+                (Screen::Detail(detail), Some(list)) => {
+                    frame.draw_detail(&list.pack, detail, miyoo)
+                }
                 _ => frame.draw_error(miyoo),
             }
             video.present(&mut frame)?;
@@ -85,10 +91,17 @@ fn run() -> Result<(), String> {
                     }
                 }
             }
+            if let Some(timer) = opening_detail.take() {
+                let timer: Instant = timer;
+                eprintln!(
+                    "First detail frame: {:.2} ms",
+                    timer.elapsed().as_secs_f64() * 1000.0
+                );
+            }
         }
         redraw = match video.wait(miyoo)? {
             Event::Action(action) => {
-                match (&screen, &mut browse, action) {
+                match (&mut screen, &mut browse, action) {
                     (Screen::Home, cached, Action::Accept) if menu.selected == 0 => {
                         menu.activated = None;
                         if cached.is_none() {
@@ -127,10 +140,22 @@ fn run() -> Result<(), String> {
                         Action::PageDown => list.move_by(ROWS as isize),
                         Action::Scope => list.cycle_scope(),
                         Action::Order => list.toggle_order(),
-                        Action::Accept => screen = Screen::Detail,
+                        Action::Accept => {
+                            if first_detail {
+                                opening_detail = Some(Instant::now());
+                                first_detail = false;
+                            }
+                            screen = Screen::Detail(Detail::new(
+                                &list.entry(list.selected).species,
+                                &list.pack,
+                            ))
+                        }
                         Action::Back => screen = Screen::Home,
                     },
-                    (Screen::Detail, _, Action::Back) => screen = Screen::List,
+                    (Screen::Detail(_), _, Action::Back) => screen = Screen::List,
+                    (Screen::Detail(detail), Some(list), action) => {
+                        detail.apply(action, &list.pack)
+                    }
                     (Screen::Error, _, Action::Back) => screen = Screen::Home,
                     _ => {}
                 }

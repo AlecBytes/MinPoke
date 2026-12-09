@@ -130,7 +130,7 @@ def package(env):
         "licenses/Zig-LICENSE": zig / "LICENSE",
         "licenses/Zig-glibc-LICENSES": zig / "lib/libc/glibc/LICENSES",
     }
-    for filename in ("manifest.json", "pokemon.json", "POKEAPI-LICENSE.md"):
+    for filename in ("manifest.json", "pokemon.json", "details.json", "POKEAPI-LICENSE.md"):
         name = f"data/firered/{filename}"
         files[name] = ROOT / name
     for crate in crates:
