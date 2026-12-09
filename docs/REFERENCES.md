@@ -9,6 +9,8 @@ Use references for investigation, not automatic dependency selection or permissi
 | [shauninman/MinUI](https://github.com/shauninman/MinUI) | Upstream launcher, platform sources, build system, bundled tools and release notes. Archived; align with the installed release. |
 | [MinUI PAKS.md](https://github.com/shauninman/MinUI/blob/main/PAKS.md) | Tool directory conventions, launch contract and restrictions. |
 | [MinUI makefile.toolchain](https://github.com/shauninman/MinUI/blob/main/makefile.toolchain) | Docker toolchain selection; follow the platform-specific toolchain repository from the makefile. |
+| [Miyoo Mini toolchain](https://github.com/shauninman/union-miyoomini-toolchain/tree/cfcae3083679de59d6600d4ba05676c654b6d24e) | Upstream Buildroot recipe and ARM hard-float sysroot archive. |
+| [MinUI’s SDL 1.2 fork](https://github.com/shauninman/SDL-1.2/tree/0e0919585f2f809471ba45bdc16624ef4e887bc0) | Miyoo video, framebuffer and keyboard event paths. |
 | [MinUI releases](https://github.com/shauninman/MinUI/releases) | MY285 Mini Flip support and optional display mode notes. |
 | [bluexe203/mmiyoo_windows](https://github.com/bluexe203/mmiyoo_windows) | Rust cross-build and SDL sample. Legacy MiniUI/Parasyte setup, not a modern MinUI install recipe. |
 | [XK9274/sdl2_miyoo](https://github.com/XK9274/sdl2_miyoo) | Device-specific SDL2 candidate; check source, branches, ABI and license. |
@@ -24,4 +26,6 @@ Use references for investigation, not automatic dependency selection or permissi
 - [pret/pokefirered](https://github.com/pret/pokefirered) — reference candidate for verifying original game mechanics and learnsets; not authorization to redistribute game assets or code.
 
 ## Research notes
-Upstream MinUI PAK docs, release notes, makefile.toolchain and the legacy Rust example were reviewed for this foundation (2026-12-08). The linked SDL2 candidates and later data projects still require detailed inspection. No external code has been imported. None of these references proves MinPoke works on the target devices.
+The legacy Rust demonstration targets ARM hard-float and uses the `mmiyoo` SDL2 video driver and the Parasyte rootfs. The SDL2 ports are separate Miyoo Mini/Plus projects. The cached XK9274 project documentation identifies a Steward-fu fork with its own runtime and build settings. The live XK9274 repository returned unavailable during the investigation. [Rust sample launcher](https://github.com/bluexe203/mmiyoo_windows/blob/7006e2395df41ef3d9c1b838f86d8cfe70dada73/sdl_test/launch.sh) · [Steward-fu port](https://github.com/steward-fu/sdl2) · [XK9274 on the SDL2 driver](https://github.com/OnionUI/Onion/discussions/1269)
+
+MinPoke uses the SDL 1.2 library that MinUI itself ships for `miyoomini`. The MinUI launch scripts and Extras archive established the package path and inherited logging and library environment. The community M3U Manager corroborated the log naming convention. Runtime behavior remains pending on both test devices. [Integration and inspection details](MINUI-DEVELOPMENT.md) · [Community PAK launcher](https://github.com/josegonzalez/minui-m3u-manager-pak/blob/e8e3aa9ce1abdd4340375693c88e74bfc3d31c21/launch.sh)
