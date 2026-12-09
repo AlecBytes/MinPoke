@@ -1,0 +1,27 @@
+name: GBA feedback build
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [issue-16-gba-firered]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm@sha256:15b79ce75822c289538d8153da5fa7aafe5e6adc32ad8a575a197beca0f0761b
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Get pinned Butano
+        run: |
+          git clone --depth 1 --branch 21.10.1 https://github.com/GValiente/butano.git .work/butano
+          test "$(git -C .work/butano rev-parse HEAD)" = 67afc034335e2aa873091c6da20d9568984b8d0b
+      - name: Cross-build ROM
+        run: |
+          arm-none-eabi-g++ --version
+          make -C gba -j2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MinPoke-gba
+          path: gba/MinPoke.gba
+          if-no-files-found: error
