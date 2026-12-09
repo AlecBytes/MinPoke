@@ -1,0 +1,213 @@
+#include "compiled_pack.hpp"
+#include "guide.hpp"
+
+#include <cassert>
+#include <cstring>
+#include <cstdio>
+#include <initializer_list>
+#include <string>
+
+using namespace guide;
+using B = Button;
+
+namespace
+{
+const Pack& pack = compiled::pack;
+
+void keys(App& app, std::initializer_list<Button> presses)
+{
+    for(Button press : presses) { app.press(press); }
+}
+
+std::string screen(App& app)
+{
+    Frame frame;
+    app.draw(frame);
+    std::string output;
+    for(const auto& row : frame.cells)
+    {
+        for(Cell cell : row) { output += char(cell.glyph); }
+        output += '\n';
+    }
+    return output;
+}
+
+void shown(App& app, const char* text)
+{
+    const auto content = screen(app);
+    if(content.find(text) == std::string::npos)
+    {
+        std::fprintf(stderr, "Missing %s from:\n%s", text, content.c_str());
+        assert(false);
+    }
+}
+
+int type(const char* name)
+{
+    for(int i = 0; i < pack.types.size; ++i)
+    {
+        if(std::strcmp(pack.text(pack.types[i]), name) == 0) { return i; }
+    }
+    assert(false);
+    return 0;
+}
+
+Id species(const char* name)
+{
+    for(Id i = 0; i < pack.species.size; ++i)
+    {
+        if(std::strcmp(pack.text(pack.species[i].name), name) == 0) { return i; }
+    }
+    assert(false);
+    return none;
+}
+
+const Move& move(const char* name)
+{
+    for(int i = 0; i < pack.moves.size; ++i)
+    {
+        if(std::strcmp(pack.text(pack.moves[i].name), name) == 0) { return pack.moves[i]; }
+    }
+    assert(false);
+    return pack.moves[0];
+}
+
+bool learns(Id sid, const Move& target, int method, int value)
+{
+    const Range range = pack.species[sid].learns;
+    for(int i = range.first; i < range.first + range.count; ++i)
+    {
+        const Learn& row = pack.learns[i];
+        if(&pack.moves[row.move] == &target && row.method == method && row.value == value)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[maybe_unused]] void test_data()
+{
+    assert(pack.species.size == 386 && pack.moves.size == 354);
+    assert(pack.dexes[0].entries.count == 151 && pack.dexes[1].entries.count == 386);
+    assert(pack.species[species("Clefairy")].types[0] == type("Normal"));
+    assert(pack.multiplier(type("Ghost"), type("Steel")) == 1);
+    assert(pack.multiplier(type("Dark"), type("Steel")) == 1);
+    assert(pack.multiplier(type("Normal"), type("Ghost")) == 0);
+    assert(pack.multiplier(type("Ghost"), type("Normal")) == 0);
+    assert(combined_multiplier(pack, type("Rock"), type("Fire"), type("Flying")) == 16);
+    assert(combined_multiplier(pack, type("Electric"), type("Water"), type("Ground")) == 0);
+    assert(combined_multiplier(pack, type("Fire"), type("Grass"), type("Water")) == 4);
+    assert(combined_multiplier(pack, type("Grass"), type("Steel"), type("Flying")) == 1);
+    assert(move("Bite").category == special);
+    assert(move("Shadow Ball").category == physical);
+    assert(move("Growl").category == status);
+    assert(move("Swift").accuracy_kind == never_miss && move("Swift").power == 60);
+    assert(move("Seismic Toss").power_kind == fixed_damage);
+    assert(move("Fissure").power_kind == one_hit_ko);
+    assert(move("Spit Up").accuracy_kind == no_standard_roll);
+    assert(move("Low Kick").power_kind == variable);
+    const Id gloom = species("Gloom");
+    assert(pack.species[gloom].evolutions.count == 3);
+    assert(learns(gloom, move("Acid"), level_up, 24));
+    assert(pack.species[species("Eevee")].evolutions.count == 5);
+    assert(learns(species("Pikachu"), move("Surf"), hm, 3) == false);
+    assert(learns(species("Blastoise"), move("Surf"), hm, 3));
+    assert(learns(species("Bulbasaur"), move("Toxic"), guide::tm, 6));
+    assert(learns(species("Bulbasaur"), move("Substitute"), tutor, 0));
+    assert(learns(species("Bulbasaur"), move("Charm"), egg, 0));
+    assert(pack.species[species("Sandshrew")].encounters.count == 0);
+    assert(pack.unavailable[species("Sandshrew")] != 0);
+    assert(pack.species[species("Ekans")].encounters.count > 0);
+    bool route_one = false, safari = false, trade = false, postgame = false, surf = false, fish = false;
+    for(int i = 0; i < pack.encounters.size; ++i)
+    {
+        const Encounter& e = pack.encounters[i];
+        const char* area = pack.text(pack.areas[e.area].name);
+        const char* method = pack.text(pack.methods[e.method].name);
+        if(std::strcmp(area, "Route 1") == 0 && e.species == species("Pidgey"))
+        {
+            route_one = e.low == 2 && e.high == 5 && e.chance == 50;
+        }
+        if(std::strstr(area, "Safari Zone")) { safari |= e.chance > 0; }
+        if(std::strcmp(method, "In-game trade") == 0) { trade |= e.condition && !e.chance; }
+        if(std::strstr(area, "Cerulean Cave")) { postgame |= pack.areas[e.area].access != 0; }
+        surf |= std::strcmp(method, "Surf") == 0 && e.chance > 0;
+        fish |= std::strcmp(method, "Old Rod") == 0 && e.chance > 0;
+    }
+    assert(route_one && safari && trade && postgame && surf && fish);
+    assert(matches("mr. m", "Mr. Mime"));
+    assert(matches("NIDORAN\x7f", "Nidoran\x7f"));
+    assert(!matches("NIDORAN\x7f", "Nidoran\x80"));
+    assert(matches("025", "Pikachu", 25));
+    assert(matches("125", "125 Road"));
+    assert(!matches("12", "Pikachu", 25));
+}
+
+[[maybe_unused]] void test_navigation()
+{
+    App app(pack);
+    shown(app, "MinPoke");
+    keys(app, {B::a, B::right, B::r, B::r});
+    const auto before = screen(app);
+    keys(app, {B::a, B::right, B::a, B::b, B::r, B::b});
+    assert(screen(app) == before);
+    keys(app, {B::start, B::a, B::a, B::b});
+    shown(app, "No matches");
+    keys(app, {B::start, B::l, B::select, B::b, B::left});
+    shown(app, "National");
+    keys(app, {B::start, B::down, B::down, B::down, B::down, B::right, B::a, B::right, B::right,
+               B::right, B::right, B::right, B::a, B::left, B::left, B::a,
+               B::start});
+    shown(app, "#386 Deoxys");
+    keys(app, {B::a});
+    shown(app, "Attack Forme");
+    keys(app, {B::b, B::b, B::down, B::a});
+    shown(app, "Offense");
+    keys(app, {B::a, B::right, B::r});
+    shown(app, "Defense");
+    keys(app, {B::b, B::down, B::a});
+    shown(app, "Absorb");
+    keys(app, {B::a, B::right, B::down, B::a});
+    assert(app.current().view == View::pokemon);
+    keys(app, {B::b, B::b, B::b, B::down, B::a, B::a, B::a, B::a});
+    shown(app, "Encounter");
+    const auto selected_encounter = screen(app);
+    keys(app, {B::a, B::b});
+    assert(screen(app) == selected_encounter);
+    keys(app, {B::down, B::a});
+    assert(app.current().view == View::area);
+}
+
+[[maybe_unused]] void test_fixture()
+{
+    assert(pack.species.size > 0);
+#if TEST_FIXTURE == 2
+    assert(pack.types.size == 2);
+    assert(combined_multiplier(pack, 0, 0, 1) == 8);
+#endif
+    App app(pack);
+    keys(app, {B::a, B::right});
+    assert(pack.species.size >= 2);
+    keys(app, {B::a});
+    shown(app, "Base stats unavailable");
+    keys(app, {B::right, B::right, B::right});
+#if TEST_FIXTURE == 2
+    shown(app, "Type only");
+#else
+    shown(app, "Type chart unavailable");
+#endif
+    keys(app, {B::right});
+    shown(app, "No verified locations");
+}
+}
+
+int main()
+{
+#if TEST_FIXTURE
+    test_fixture();
+#else
+    test_data();
+    test_navigation();
+#endif
+}

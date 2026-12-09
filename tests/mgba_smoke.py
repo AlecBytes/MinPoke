@@ -1,0 +1,276 @@
+"""Exercise the actual 240×160 ROM in desktop mGBA's libretro core.
+
+Use a 64-bit core DLL/SO of the same architecture as Python. No GBA BIOS or
+commercial ROM is needed. Screenshots come from the core's video callback.
+"""
+
+import argparse
+import ctypes as c
+from pathlib import Path
+import re
+import struct
+import sys
+import tempfile
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from compile_guide import write_font
+
+KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.'♀♂"
+BUTTONS = dict(zip(("B", "Select", "Start", "Up", "Down", "Left", "Right", "A", "L", "R"),
+                   (0, 2, 3, 4, 5, 6, 7, 8, 10, 11)))
+
+
+class Game(c.Structure):
+    _fields_ = [("path", c.c_char_p), ("data", c.c_void_p), ("size", c.c_size_t),
+                ("meta", c.c_char_p)]
+
+
+class System(c.Structure):
+    _fields_ = [("name", c.c_char_p), ("version", c.c_char_p), ("extensions", c.c_char_p),
+                ("need_fullpath", c.c_bool), ("block_extract", c.c_bool)]
+
+
+class Emulator:
+    def __init__(self, core, path):
+        self.dll = c.CDLL(str(core.resolve()))
+        self.buttons = 0
+        self.pixels = None
+        self.format = 0
+        self.transitions = []
+        self.callbacks = []
+        for name, result, arguments, handler in (
+            ("environment", c.c_bool, (c.c_uint, c.c_void_p), self.environment),
+            ("video_refresh", None, (c.c_void_p, c.c_uint, c.c_uint, c.c_size_t), self.video),
+            ("audio_sample", None, (c.c_int16, c.c_int16), lambda *_: None),
+            ("audio_sample_batch", c.c_size_t, (c.c_void_p, c.c_size_t), lambda _, count: count),
+            ("input_poll", None, (), lambda: None),
+            ("input_state", c.c_int16, (c.c_uint, c.c_uint, c.c_uint, c.c_uint), self.input),
+        ):
+            callback = c.CFUNCTYPE(result, *arguments)(handler)
+            self.callbacks.append(callback)
+            getattr(self.dll, "retro_set_" + name)(callback)
+        self.dll.retro_init()
+        self.dll.retro_load_game.argtypes = [c.POINTER(Game)]
+        self.dll.retro_load_game.restype = c.c_bool
+        system = System()
+        self.dll.retro_get_system_info(c.byref(system))
+        self.version = f"{system.name.decode()} {system.version.decode()}"
+        assert system.name.lower() == b"mgba", self.version
+        self.data = c.create_string_buffer(path.read_bytes())
+        self.game = Game(str(path.resolve()).encode(), c.cast(self.data, c.c_void_p),
+                         c.sizeof(self.data) - 1, None)
+        assert self.dll.retro_load_game(c.byref(self.game)), "mGBA did not load the ROM"
+
+    def environment(self, command, data):
+        if command == 10:  # RETRO_ENVIRONMENT_SET_PIXEL_FORMAT
+            self.format = c.cast(data, c.POINTER(c.c_int))[0]
+            return self.format in (0, 1, 2)
+        if command in (3, 51):  # Frame duplication, joypad bitmask support
+            if data and command == 3:
+                c.cast(data, c.POINTER(c.c_bool))[0] = True
+            return True
+        return False
+
+    def video(self, data, width, height, pitch):
+        if not data or (width, height) != (240, 160):
+            return
+        blob = c.string_at(data, pitch * height)
+        byte_width = width * (4 if self.format == 1 else 2)
+        self.pixels = b"".join(blob[i * pitch:i * pitch + byte_width] for i in range(height))
+
+    def input(self, port, device, _index, button):
+        if port or (device & 255) != 1:
+            return 0
+        return self.buttons if button == 256 else (self.buttons >> button) & 1
+
+    def frames(self, count):
+        for _ in range(count):
+            self.dll.retro_run()
+
+    def key(self, key, hold=4):
+        before = self.pixels
+        self.buttons = 1 << BUTTONS[key]
+        first = None
+        for i in range(hold):
+            self.frames(1)
+            if first is None and self.pixels != before:
+                first = i + 1
+        self.buttons = 0
+        self.frames(4)
+        if first:
+            self.transitions.append(first)
+
+    def rgb(self):
+        assert self.pixels is not None, "No native 240×160 video callback"
+        if self.format == 1:
+            return bytes(channel for blue, green, red, _ in struct.iter_unpack("BBBB", self.pixels)
+                         for channel in (red, green, blue))
+        rgb = bytearray()
+        for (pixel,) in struct.iter_unpack("<H", self.pixels):
+            if self.format == 2:
+                red, green, blue = (pixel >> 11) * 255 // 31, ((pixel >> 5) & 63) * 255 // 63, (pixel & 31) * 255 // 31
+            else:
+                red, green, blue = ((pixel >> 10) & 31) * 255 // 31, ((pixel >> 5) & 31) * 255 // 31, (pixel & 31) * 255 // 31
+            rgb.extend((red, green, blue))
+        return bytes(rgb)
+
+    def close(self):
+        self.dll.retro_unload_game()
+        self.dll.retro_deinit()
+
+
+def font_dictionary():
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "font.hpp"
+        write_font(path)
+        rows = re.findall(r"\{([\d, ]+)\}", path.read_text())
+    symbols = [chr(i) for i in range(32, 127)] + list("♀♂é")
+    result = {}
+    for symbol, row in zip(symbols, rows):
+        result.setdefault(tuple(map(int, row.split(","))), symbol)
+    result[(14, 17, 1, 6, 4, 0, 4)] = "?"
+    return result
+
+
+def screen_text(rgb, font):
+    lines = []
+    for row in range(20):
+        line = []
+        for column in range(30):
+            pattern = []
+            for y in range(row * 8, row * 8 + 7):
+                offset = (y * 240 + column * 8) * 3
+                background = rgb[offset:offset + 3]
+                bits = 0
+                for x in range(1, 6):
+                    bits = 2 * bits + (rgb[offset + x * 3:offset + x * 3 + 3] != background)
+                pattern.append(bits)
+            line.append(font.get(tuple(pattern), "�"))
+        lines.append("".join(line))
+    return "\n".join(lines)
+
+
+def png(path, rgb):
+    def chunk(kind, contents):
+        return (struct.pack(">I", len(contents)) + kind + contents +
+                struct.pack(">I", zlib.crc32(kind + contents)))
+
+    raster = b"".join(b"\0" + rgb[i:i + 720] for i in range(0, len(rgb), 720))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" +
+                     chunk(b"IHDR", struct.pack(">IIBBBBB", 240, 160, 8, 2, 0, 0, 0)) +
+                     chunk(b"IDAT", zlib.compress(raster)) + chunk(b"IEND", b""))
+
+
+def run(core, rom, output):
+    emu = Emulator(core, rom)
+    font = font_dictionary()
+    output.mkdir(parents=True, exist_ok=True)
+
+    def check(expected, name=None):
+        rgb = emu.rgb()
+        content = screen_text(rgb, font)
+        if name:
+            png(output / (name + ".png"), rgb)
+        assert expected in content, f"{expected!r} missing from\n{content}"
+        return rgb
+
+    def press(*buttons):
+        for button in buttons:
+            emu.key(button)
+
+    def query(text, shot=None):
+        press("Start", "L")
+        cursor = 0
+        for char in text:
+            target = KEYS.index(char)
+            right = (target - cursor) % len(KEYS)
+            left = (cursor - target) % len(KEYS)
+            press(*(["Right"] * right if right <= left else ["Left"] * left))
+            press("A")
+            cursor = target
+        if shot:
+            check(text, shot)
+        press("Start")
+
+    emu.frames(100)
+    home = check("MinPoke", "01-home")
+    press("A", "L", "R", "R")
+    check("#023 Ekans")
+    press("Select", "Down", "A")
+    check("Normal")
+    press("Select", "Up", "A", "Left")
+    query("386", "02-controller-search")
+    check("#386 Deoxys")
+    press("A")
+    check("Attack Forme", "03-pokedex-stats")
+    press("B")
+    check("#386 Deoxys")
+    query("NIDORAN♀")
+    check("#029 Nidoran♀")
+    query("CHARIZARD")
+    press("A", "Left", "Left")
+    check("Defense", "04-pokemon-defense")
+    check("4x")
+    press("B")
+    query("EEVEE")
+    press("A", "Right", "Right")
+    check("Evolution", "05-eevee-evolution")
+    press("R")
+    assert "Eevee" not in screen_text(emu.rgb(), font).splitlines()[1]
+    press("B")
+    check("#133 Eevee")
+    query("MEW")
+    press("A", "Right")
+    check("Learnset")
+    emu.key("Down", hold=55)
+    check("Start: change learn method")
+    press("Start", "Start")
+    check("TM/HM", "06-learnset")
+    press("A")
+    check("PP")
+    press("B", "B", "B", "Down", "A")
+    check("Offense")
+    press("A", "Right", "R")
+    check("Defense", "07-type-chart")
+    press("B", "Down", "A")
+    query("SHADOW BALL")
+    press("A")
+    check("Physical", "08-move-details")
+    press("Right", "R")
+    check("Known compatible", "09-move-learners")
+    press("A", "B", "B", "B", "Down", "A")
+    query("ROUTE 1")
+    press("A")
+    check("Route 1", "10-location-methods")
+    press("A")
+    check("Pidgey", "11-location-encounters")
+    press("A")
+    check("Encounter", "12-encounter-links")
+    press("A", "B", "Down", "A", "B", "B", "B", "B", "B")
+    press("Up", "Up", "Up", "A", "Left")
+    query("SANDSHREW")
+    press("A", "Left")
+    check("LeafGreen exclusive", "13-missing-availability")
+    print(f"{emu.version}: {len(emu.transitions)} visible transitions, "
+          f"{min(emu.transitions)}–{max(emu.transitions)} frames after input")
+    emu.close()
+
+    emu = Emulator(core, rom)
+    emu.frames(100)
+    assert check("MinPoke") == home, "Fresh launch did not restore the same home frame"
+    emu.close()
+    print(f"Repeated boot and 13 native screenshots passed: {output}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core", type=Path, required=True)
+    parser.add_argument("--rom", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    run(args.core, args.rom, args.output)
+
+
+if __name__ == "__main__":
+    main()

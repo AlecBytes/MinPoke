@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
-VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss")
+VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss", "one_hit_ko", "no_standard_roll")
 GLYPHS = {"♀": 127, "♂": 128, "é": 129, "’": 39, "–": 45, "—": 45}
 
 
@@ -111,10 +111,10 @@ def compile_pack(directory):
                 "Duplicate dex ID or number")
         entries.sort(key=lambda entry: entry[1])
         dexes.append([text(dex["name"]), add_range(dex_entries, entries)])
-        if dex is catalog_dex:
-            for key, number in entries:
+        for key, number in entries:
+            if dex is catalog_dex or not numbers[key]:
                 numbers[key] = number
-    require(all(numbers) and 0 < len(dexes) <= 8, "Primary dex must cover all species")
+    require(all(numbers) and 0 < len(dexes) <= 8, "Dex entries must cover all species")
 
     moves = details.get("moves", {})
     move_ids = {key: i for i, key in enumerate(moves)}

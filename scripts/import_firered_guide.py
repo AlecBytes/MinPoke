@@ -100,7 +100,7 @@ def move_metadata(moves, rows, source):
     for key, move in moves.items():
         effect, target = definitions[key]
         if key in {"fissure", "guillotine", "horn-drill", "sheer-cold"}:
-            power_kind = "fixed_damage"
+            power_kind = "one_hit_ko"
         elif key in FIXED:
             power_kind = "fixed_damage"
         elif key in VARIABLE or (move.get("power") == 1):
@@ -122,6 +122,8 @@ def move_metadata(moves, rows, source):
             category = "special" if move_type in SPECIAL else "physical"
         if key in NEVER_MISS:
             accuracy_kind = "never_miss"
+        elif key in {"spit-up", "struggle"}:
+            accuracy_kind = "no_standard_roll"
         elif move.get("accuracy"):
             accuracy_kind = "numeric"
         elif target in {"USER", "USER_OR_SELECTED", "DEPENDS", "OPPONENTS_FIELD"} or category == "status":
@@ -176,6 +178,16 @@ def learn_methods(rows, species, moves, reference):
             imported[key].add((move, {"2": "egg", "3": "tutor"}[method], 0))
 
     independent = independent_methods(reference)
+    tutor_script = (reference / "src/field_specials.c").read_text(encoding="utf-8")
+    starter_species = tutor_script.split("sCapeBrinkCompatibleSpecies[] =", 1)[1].split("};", 1)[0]
+    starter_moves = tutor_script.split("if (tutorMonId == 0)", 1)[1].split("return TRUE;", 1)[0]
+    scripted = dict(zip(
+        map(identifier, re.findall(r"SPECIES_(\w+)", starter_species)),
+        map(identifier, re.findall(r"gMoveNames\[MOVE_(\w+)\]", starter_moves)),
+        strict=True,
+    ))
+    if len(scripted) != 3:
+        raise ValueError("Unexpected Cape Brink tutor coverage")
     result = {}
     counts = Counter()
     for key in species:
@@ -184,7 +196,6 @@ def learn_methods(rows, species, moves, reference):
         counts["csv_only"] += len(imported[key] - verified)
         counts["reference_only"] += len(independent[key] - verified)
         # The three starter tutors are scripted separately from the bitmask.
-        scripted = {"venusaur": "frenzy-plant", "charizard": "blast-burn", "blastoise": "hydro-cannon"}
         if key in scripted and (scripted[key], "tutor", 0) in imported[key]:
             verified.add((scripted[key], "tutor", 0))
         if verified:
@@ -222,6 +233,14 @@ def independent_wild(reference):
     return result
 
 
+def independent_trades(reference):
+    script = (reference / "src/data/ingame_trades.h").read_text(encoding="utf-8")
+    script = re.sub(r"#elif defined\(LEAFGREEN\)[\s\S]*?#endif", "", script)
+    return {tuple(map(identifier, pair)) for pair in
+            re.findall(r"\.species = SPECIES_(\w+),(?:(?!\.species)[\s\S])*?"
+                       r"\.requestedSpecies = SPECIES_(\w+)", script)}
+
+
 def encounter_areas(rows, species, reference):
     definitions = {r["id"]: r for r in rows("location_areas")}
     names = {r["location_area_id"]: r["name"] for r in rows("location_area_prose")
@@ -239,6 +258,8 @@ def encounter_areas(rows, species, reference):
     encounters = defaultdict(lambda: defaultdict(Counter))
     acquisitions = defaultdict(lambda: defaultdict(list))
     independent = independent_wild(reference)
+    trades = independent_trades(reference)
+    reported_trades = set()
     for row in rows("encounters"):
         if row["version_id"] != version:
             continue
@@ -257,6 +278,10 @@ def encounter_areas(rows, species, reference):
             labels = []
             for value in condition_map[row["id"]]:
                 if value.startswith("trade-"):
+                    pair = (key, value[6:])
+                    if pair not in trades:
+                        raise ValueError(f"Trade absent from FireRed reference: {pair}")
+                    reported_trades.add(pair)
                     labels.append("Offer " + species[value[6:]]["name"])
                 elif value.startswith("coins-"):
                     labels.append(value[6:] + " Coins")
@@ -264,12 +289,12 @@ def encounter_areas(rows, species, reference):
                     labels.append(CONDITIONS[value])
                 # Roamers unlock through the Network Machine quest. The CSV
                 # second-Elite-Four condition does not describe that trigger.
-                elif method == "roaming-grass" and value != "story-progress-beat-elite-four-round-two":
+                elif not (method == "roaming-grass" and value == "story-progress-beat-elite-four-round-two"):
                     raise ValueError(f"Unreviewed acquisition condition: {value}")
             acquisitions[area][method].append([key, low, high, 0, "; ".join(labels)])
 
     areas = []
-    counts = Counter()
+    counts = Counter(verified_trades=len(reported_trades))
     for area in sorted(encounters.keys() | acquisitions.keys(), key=int):
         parent = parents[definitions[area]["location_id"]]
         name = names.get(area, parent)

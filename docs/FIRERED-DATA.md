@@ -1,6 +1,6 @@
 # English FireRed data
 
-The shipped pack covers the original English Pokémon FireRed in Generation III. Its Kanto Dex contains 151 entries and its National Dex contains 386. National membership describes the game's reference catalog. Encounters and catchability are outside these data. Each species has a single listing. Deoxys uses FireRed's Attack Forme for its base stats and learnset.
+The shipped pack covers the original English Pokémon FireRed in Generation III. Its Kanto Dex contains 151 entries and its National Dex contains 386. National membership describes the game's reference catalog. The schema 2 Pokédex and details files describe the catalog. The version 1 guide supplement covers known encounter and compatibility records. Each species has a single listing. Deoxys uses FireRed's Attack Forme for its base stats and learnset.
 
 ## Inputs and transformation
 
@@ -28,6 +28,21 @@ python scripts/import_firered.py --source .work/pokeapi --output .work/firered-a
 python scripts/verify_firered_details.py --source .work/pokeapi --reference .work/firered-reference --fetch
 ```
 
-For an offline import, omit `--fetch` and supply the files listed in the CSV checksum lock, including `LICENSE.md`. The independent verifier downloads or reads the files pinned in [firered-reference.json](../scripts/firered-reference.json). Verification inputs stay in the local ignored directory. [firered-facts.json](../scripts/firered-facts.json) contains only the resulting factual corrections and short evolution rules. Normal Rust checks and packaging use the checked-in pack. The handheld reads its local pack from the PAK's `data` folder.
+For an offline import, omit `--fetch` and supply the files listed in the CSV checksum lock, including `LICENSE.md`. The independent verifier downloads or reads the files pinned in [firered-reference.json](../scripts/firered-reference.json). Verification inputs stay in the local ignored directory. [firered-facts.json](../scripts/firered-facts.json) contains only the resulting factual corrections and short evolution rules. The GBA compiler uses the checked-in pack and embeds the tables in the ROM.
 
-Preview the synthetic pack using `python scripts/build.py desktop --data-root tests/fixtures --pack clockwork`. It has independent type and move IDs, two dex scopes, and variants that share a display name. Its evolution links exercise a custom method and unknown availability.
+The Clockwork fixture has independent type and move IDs, two dex scopes, and variants that share a display name. Its evolution links exercise a custom method and unknown availability. `scripts/test_guide.py` exercises the fixture and an independent synthetic type chart.
+
+## FireRed guide supplement
+
+`data/firered/guide.json` has its own version field. It extends the checked-in base files from PR #15 at `0853dbbce5c287a67c085734e60840039c9b2039`. The game version stays FireRed. The build requires neither a game ROM nor network access after fetching its build dependencies.
+
+- **Type chart.** All 289 historical matchups agree with the pinned independent engine table, including the two conditional immunities in its normal type-only state. [FireRed battle engine](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/battle_main.c)
+- **Learn methods.** FireRed/LeafGreen machine, tutor and egg rows are cross-checked against the pinned FireRed tables. The ROM shows the verified intersection, plus the three Cape Brink starter tutors, who require maximum friendship. The independent comparison matched 12,264 rows and flagged 27 CSV-only and 24 reference-only rows before adding the three scripted tutors. Omitted rows may reflect version, naming, or source disagreements. Egg rows describe the offspring learnset. Transfer and breeding chains, and tutor access conditions beyond compatibility, remain outside this dataset. [Machine table](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/tmhm_learnsets.h) ? [Tutor table](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/tutor_learnsets.h)
+- **Encounters.** The importer selects FireRed only, compares each wild slot fingerprint with the independent FireRed tables by method, and checks sums of 100. Displayed percentages are slot shares within a method once an encounter occurs. Levels are the lowest and highest verified slots for the species in that area and method. Gifts, trades, static encounters and roamers have separate methods with no wild-rate percentage. The audit matched 315 wild area/method tables and all nine in-game trade pairs. Selected access and offer conditions are shown where the data supports them. Event-only access can be labeled even where original distribution is unavailable. "No verified locations" means this guide lacks a verified route, which can include species acquired through evolution, breeding or transfers. Item and TM locations are deferred. [Wild encounter table](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/wild_encounters.json) ? [In-game trades](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/ingame_trades.h)
+
+To regenerate, save the additional files named in `scripts/firered-guide-inputs.json` from the same pinned Pok?API CSV tree into `.work/pokeapi-gba`. Check out the independent reference at the revision above in `.work/firered-upstream`. The importer verifies both lockfiles and the base CSV lock before proceeding.
+
+```sh
+python3 scripts/import_firered_guide.py --source .work/pokeapi --extra .work/pokeapi-gba --reference .work/firered-upstream
+python3 scripts/compile_guide.py
+```

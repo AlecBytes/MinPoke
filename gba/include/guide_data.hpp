@@ -21,7 +21,7 @@ struct Table
 
 enum Method : std::uint8_t { level_up, tm, hm, tutor, egg };
 enum Category : std::uint8_t { status, physical, special, varies, unknown };
-enum Value : std::uint8_t { missing, numeric, inapplicable, variable, fixed_damage, never_miss };
+enum Value : std::uint8_t { missing, numeric, inapplicable, variable, fixed_damage, never_miss, one_hit_ko, no_standard_roll };
 struct Species
 {
     Text name, form, learn_note;

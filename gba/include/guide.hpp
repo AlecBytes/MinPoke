@@ -76,7 +76,6 @@ private:
     void header(Frame& frame, Page& page);
     void help(Frame& frame);
     void keyboard(Frame& frame);
-    void show_clip(Frame& frame, int row, const char* label, Ink ink);
     int number(Id id) const { return _pack.numbers[id]; }
 
     const Pack& _pack;

@@ -1,5 +1,6 @@
 # MinUI development reference
 
+> Historical native Rust/SDL/PAK notes. The active project builds a standalone GBA ROM. See [current architecture](ARCHITECTURE.md) and [handheld testing](TESTING.md).
 ## Platform and launch
 
 The platform source in upstream MinUI `v20251127-1` identifies `MY285` as Miyoo Mini Flip within `miyoomini`. The release’s Extras bundle places the Clock and Input tools in `Tools/miyoomini`. Upstream uses a separate `my355` platform for the Miyoo Flip. MinUI release notes first list Mini Flip support in `MinUI-20251023-0`. Record the actual MinUI and stock firmware versions on both test devices. [Platform source](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.c) · [Pak documentation](https://github.com/shauninman/MinUI/blob/v20251127-1/PAKS.md) · [MinUI releases](https://github.com/shauninman/MinUI/releases)

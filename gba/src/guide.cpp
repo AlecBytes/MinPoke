@@ -17,7 +17,7 @@ constexpr const char* tabs[] = {"Overview", "Learnset", "Evolution", "Defense", 
 constexpr const char* methods[] = {"Start", "TM", "HM", "Tutor", "Egg"};
 constexpr const char* learn_groups[] = {"All", "Level-up", "TM/HM", "Tutor", "Egg"};
 constexpr const char* categories[] = {"Status", "Physical", "Special", "Varies by type", "Unknown"};
-constexpr const char* value_names[] = {"Unknown", "", "N/A", "Variable", "Fixed damage", "Never misses"};
+constexpr const char* value_names[] = {"Unknown", "", "N/A", "Variable", "Fixed damage", "Never misses", "One-hit KO", "No standard roll"};
 
 int length(const char* s)
 {
@@ -119,19 +119,21 @@ bool list_view(View view)
     return view == View::dex || view == View::moves || view == View::locations;
 }
 
-void wrapped(Frame& frame, int row, const char* label, Ink ink)
+void wrapped(Frame& frame, int row, const char* label, Ink ink, int lines = 2)
 {
-    int size = length(label);
-    if(size <= 28)
+    while(*label && lines--)
     {
-        frame.put(row, 1, label, ink);
-        return;
+        int count = length(label);
+        if(count > 28 && lines)
+        {
+            count = 28;
+            while(count > 16 && label[count] != ' ') { --count; }
+            if(count == 16) { count = 28; }
+        }
+        frame.put(row++, 1, label, ink, clamp(count, 0, 28));
+        label += count;
+        if(*label == ' ') { ++label; }
     }
-    int split = 28;
-    while(split > 16 && label[split] != ' ') { --split; }
-    if(split == 16) { split = 28; }
-    frame.put(row, 1, label, ink, split);
-    frame.put(row + 1, 1, label + split + (label[split] == ' '), ink, 28);
 }
 }
 
@@ -699,11 +701,6 @@ void App::header(Frame& frame, Page& p)
     frame.put(19, 1, _stack_full ? "Trail full. Press B to back." : hint, footer, 28);
 }
 
-void App::show_clip(Frame& frame, int y, const char* label, Ink ink)
-{
-    wrapped(frame, y, label, ink);
-}
-
 void App::build_rows(Frame& frame, Page& p)
 {
     const int total = count(p);
@@ -727,15 +724,19 @@ void App::build_rows(Frame& frame, Page& p)
                 empty = reason ? _pack.text(reason) : "No verified locations";
             }
         }
-        show_clip(frame, 6, empty, muted);
+        wrapped(frame, 6, empty, muted);
         if(list_view(p.view)) { frame.put(8, 1, "Start: edit or clear search", accent); }
+        if(p.view == View::pokemon && p.tab == 1)
+        {
+            frame.put(16, 1, "Start: change learn method", muted);
+        }
         return;
     }
     const int visible = clamp(total - p.top, 0, page_rows);
     for(int i = 0; i < visible; ++i)
     {
         const int index = p.top + i;
-        const int y = 4 + i;
+        const int y = p.view == View::home ? 5 + i * 2 : 4 + i;
         const Row entry = row(p, index);
         const bool active = index == p.selection;
         Ink ink = active ? selected : (entry.ink != body ? entry.ink : (i % 2 ? stripe : body));
@@ -748,6 +749,11 @@ void App::build_rows(Frame& frame, Page& p)
         if(length(entry.left) > budget) { frame.put(y, 2 + budget - 1, "~", ink); }
         frame.put(y, right_start, entry.right, ink);
     }
+    if(p.view == View::home)
+    {
+        wrapped(frame, 16, home_notes[p.selection], accent);
+        return;
+    }
     char summary[30];
     Line display(summary, sizeof(summary));
     display.number(p.selection + 1).add('/').number(total);
@@ -755,7 +761,6 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.top) { frame.put(15, 26, "^", accent); }
     if(p.top + visible < total) { frame.put(15, 28, "v", accent); }
     frame.put(15, 1, summary, muted, 24);
-    if(p.view == View::home) { show_clip(frame, 16, home_notes[p.selection], accent); }
     if(p.view == View::dex) { frame.put(17, 1, "< Scope  > Sort   B Back", muted); }
     if(p.view == View::moves) { frame.put(17, 1, "> Sort            B Back", muted); }
     if(p.view == View::types) { frame.put(17, 1, "Type only / Gen III", muted); }
@@ -767,22 +772,12 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.view == View::pokemon && p.tab == 2)
     {
         const Evolution& e = _pack.evolutions[_pack.species[p.id].evolutions.first + p.selection];
-        if(e.extra)
-        {
-            frame.put(16, 1, _pack.text(e.method), accent, 28);
-            const char* extra = _pack.text(e.extra);
-            if(length(extra) > 28 && e.availability)
-            {
-                frame.put(17, 1, extra, muted, 28);
-            }
-            else { wrapped(frame, 17, extra, muted); }
-        }
-        else { wrapped(frame, 16, _pack.text(e.method), accent); }
-        if(e.availability)
-        {
-            if(e.extra) { frame.put(18, 1, _pack.text(e.availability), warning, 28); }
-            else { wrapped(frame, 17, _pack.text(e.availability), warning); }
-        }
+        char details[110];
+        Line label(details, sizeof(details));
+        label.add(_pack.text(e.method));
+        if(e.extra) { label.add(" / ").add(_pack.text(e.extra)); }
+        if(e.availability) { label.add(" / ").add(_pack.text(e.availability)); }
+        wrapped(frame, 16, details, e.availability ? warning : accent, 3);
     }
     if(p.view == View::pokemon && p.tab == 4)
     {
