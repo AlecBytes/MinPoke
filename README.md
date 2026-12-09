@@ -1,6 +1,6 @@
 # MinPoke
 
-MinPoke is a native, offline Pokémon reference app for MinUI. Version 0.0.2 adds the English FireRed Pokédex for the **Miyoo Mini Plus** and **Miyoo Mini Flip (MY285)**. The SDL 1.2 baseline passed on both devices in 0.0.1. The 0.0.2 device checks are pending. [Issue #4](https://github.com/AlecBytes/MinPoke/issues/4)
+MinPoke is a native, offline Pokémon reference app for MinUI. Alec reported that version 0.0.2, which adds the English FireRed Pokédex, passed physical validation on the **Miyoo Mini Plus** and **Miyoo Mini Flip (MY285)**. [Issue #4](https://github.com/AlecBytes/MinPoke/issues/4)
 
 ## Install and test
 

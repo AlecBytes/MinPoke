@@ -32,7 +32,7 @@ Record Pass, Fail, or N/A with notes in the PR or issue.
 
 ## Issue #4 physical-device checklist
 
-Repeat on the Mini Plus and Mini Flip (MY285). Both 0.0.2 results are pending.
+Repeat on the Mini Plus and Mini Flip (MY285).
 
 1. Extract the 0.0.2 ZIP at the SD root. If testing alongside 0.0.1, store the old MinPoke PAK elsewhere on your computer and test with a fresh `Tools/miyoomini/MinPoke.pak`. Confirm `data/firered/pokemon.json` is inside it. Eject the card and launch with Wi-Fi off.
 2. Open **Pokédex** with A. Check FireRed branding, numbered rows and `Kanto / Number`. Use D-pad and L/R to scroll. Open a detail with A, then B back to the same selected row and viewport.
@@ -40,9 +40,18 @@ Repeat on the Mini Plus and Mini Flip (MY285). Both 0.0.2 results are pending.
 4. Use B to reach home, then B or Exit to return to MinUI. Check the other home placeholders and repeat launch and exit. Test normal sleep/wake and the MY285 lid if safe. On the MY285, repeat list/detail display and navigation in 752×560 mode when available.
 5. Record stock firmware, MinUI version, display mode, first-open responsiveness and any failures. Save `.userdata/miyoomini/logs/MinPoke.txt` before relaunching. It reports time from Rust startup to the home frame, first Pokédex open through frame presentation, and approximate peak resident memory (`VmHWM`) on Linux. For a missing-pack check on a spare card, temporarily move `data/firered` out of the PAK and confirm the error screen returns home with B.
 
+### Issue #4 hardware results
+
+| Device | Overall result |
+| --- | --- |
+| Miyoo Mini Plus | Pass |
+| Miyoo Mini Flip (MY285) | Pass |
+
+Alec reported an overall validation pass for 0.0.2. Firmware versions, device timings, display modes, and individual checklist results are unrecorded.
+
 ### Issue #4 desktop and build results
 
 - Formatting, Clippy and eight Rust tests passed. Pack tests cover the alternate fixture, FireRed counts and types, missing and malformed data, schema mismatch, duplicate IDs/numbers, invalid references, empty lists and the read limit.
 - Windows SDL smoke testing at 640×480 and 752×560 covered the FireRed list, paging, scope/order, details, retained list view, home placeholders and exit. The same run exercised the synthetic pack and recovered from missing and malformed packs. The data root contained spaces and differed from the working directory.
-- Three fresh Windows release processes reported 102–110 ms from Rust startup through the home frame and 1.47–1.61 ms for the first FireRed frame. Approximate peak working set after browsing was 13.7–14.3 MiB. These measurements use the workstation's normal filesystem cache. Device timings are pending.
+- Three fresh Windows release processes reported 102–110 ms from Rust startup through the home frame and 1.47–1.61 ms for the first FireRed frame. Approximate peak working set after browsing was 13.7–14.3 MiB. These measurements use the workstation's normal filesystem cache.
 - ARM ELF and ZIP inspection passed. The published MinUI ABI, loader and direct dependencies match the baseline. The maximum referenced glibc version is 2.28. The FireRed files occupy 43,151 bytes total including the upstream notice. The uncompressed ZIP is about 780 KiB.
