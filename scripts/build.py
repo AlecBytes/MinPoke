@@ -94,12 +94,23 @@ def package(env):
     env["MINPOKE_SDL_LIB_DIR"] = str(sdl_dir)
     env["ZIG_GLOBAL_CACHE_DIR"] = str(WORK / "zig-cache")
     env["CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER"] = str(linker)
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT, env=env,
+    ))
+    crates = sorted(
+        (crate for crate in metadata["packages"] if crate["source"] is not None),
+        key=lambda item: item["name"],
+    )
     # Vendor shared-library dependencies are supplied by MinUI on the device.
+    # Keep the Windows linker invocation short and remove host checkout paths.
     env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(
         [
             "-C", "target-cpu=cortex-a7",
+            "-C", "codegen-units=1",
             "-C", "link-arg=-Wl,--allow-shlib-undefined",
             f"--remap-path-prefix={ROOT}=/minpoke",
+            *(f"--remap-path-prefix={Path(c['manifest_path']).parent}=/cargo/{c['name']}-{c['version']}"
+              for c in crates),
         ]
     )
     invoke(["cargo", "build", "--locked", "--release", "--target", TARGET], env)
@@ -122,12 +133,7 @@ def package(env):
     for filename in ("manifest.json", "pokemon.json", "POKEAPI-LICENSE.md"):
         name = f"data/firered/{filename}"
         files[name] = ROOT / name
-    metadata = json.loads(subprocess.check_output(
-        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT, env=env,
-    ))
-    for crate in sorted(metadata["packages"], key=lambda item: item["name"]):
-        if crate["source"] is None:
-            continue
+    for crate in crates:
         source = Path(crate["manifest_path"]).parent
         notices = sorted(source.glob("LICENSE*"))
         if not notices:
