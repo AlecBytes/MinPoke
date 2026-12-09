@@ -17,7 +17,7 @@ The Miyoo platform builds against Shaun Inman’s custom SDL 1.2 fork. The relea
 | Default mode | 640×480, 16-bit drawing surface |
 | Optional 560p mode | 752×560 when `/sys/class/graphics/fb0/modes` lists `752x560p` and `$USERDATA_PATH/enable-560p` exists |
 
-MinPoke centers and scales its 640×480 layout within the chosen mode. The mapping and detection rule come from upstream source. The app uses SDL cleanup on exit. Input events, LCD output, power, suspend, and the MY285 lid switch still require physical verification. MinPoke leaves power and lid handling to the running platform. [Button definitions](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.h) · [Display and lid code](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.c)
+MinPoke centers and scales its 640×480 layout within the chosen mode. The mapping and detection rule come from upstream source. The app uses SDL cleanup on exit. MinPoke leaves power and lid handling to the running platform. [Button definitions](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.h) · [Display and lid code](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.c) · [Hardware results](TESTING.md#issue-1-hardware-results)
 
 ## Cross-build and binary inspection
 

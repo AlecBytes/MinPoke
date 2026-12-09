@@ -21,15 +21,9 @@
 
 ## Issue #1 hardware results
 
-| Check | Mini Plus | Mini Flip (MY285) |
+| Device | Overall result | Evidence |
 | --- | --- | --- |
-| Appears in Tools and launches offline | Pending | Pending |
-| Display and readability at 640×480 | Pending | Pending |
-| Optional 752×560 mode | N/A if unsupported | Pending where enabled |
-| D-pad Up/Down, A, B | Pending | Pending |
-| Three clean exits and relaunches | Pending | Pending |
-| Power, sleep and wake | Pending | Pending |
-| Lid close and open | N/A | Pending |
-| Normal MinUI operation after exit | Pending | Pending |
+| Miyoo Mini Flip (MY285) | Pass | Alec reported successful physical validation of the 0.0.1 test PAK. Firmware versions, display mode, and individual checklist results are unrecorded. |
+| Miyoo Mini Plus | Pending | Run the physical-device checklist on this model. |
 
-Record Pass, Fail, or N/A with notes in the PR or issue. Physical validation remains with Alec.
+Record Pass, Fail, or N/A with notes in the PR or issue.

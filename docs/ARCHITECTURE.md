@@ -2,7 +2,7 @@
 
 ## Issue #1 implementation
 
-MinPoke is a native Rust/Cargo application packaged as a MinUI tool. One ARM hard-float build targets the Miyoo Mini Plus and Mini Flip (MY285). Both devices have pending hardware checks.
+MinPoke is a native Rust/Cargo application packaged as a MinUI tool. One ARM hard-float build targets the Miyoo Mini Plus and Mini Flip (MY285). [Hardware results](TESTING.md#issue-1-hardware-results)
 
 - `src/menu.rs` handles the selection, placeholder feedback and exit without SDL.
 - `src/frame.rs` draws an RGB565 frame from a 640×480 logical layout using original bitmap glyphs. The same code scales to the 752×560 mode and draws the Windows preview.
