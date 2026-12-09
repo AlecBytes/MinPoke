@@ -1,6 +1,6 @@
 # MinPoke
 
-MinPoke is a native, offline Pokémon reference app for MinUI. The first milestone, [issue #1](https://github.com/AlecBytes/MinPoke/issues/1), is version 0.0.1. It displays a placeholder menu and checks launch, input, display, and exit. A single ARM build targets the **Miyoo Mini Plus** and **Miyoo Mini Flip (MY285)**. Alec reported a pass on the Mini Flip. Mini Plus validation is pending.
+MinPoke is a native, offline Pokémon reference app for MinUI. The first milestone, [issue #1](https://github.com/AlecBytes/MinPoke/issues/1), is version 0.0.1. It displays a placeholder menu and checks launch, input, display, and exit. Alec reported successful physical validation on the **Miyoo Mini Plus** and **Miyoo Mini Flip (MY285)**.
 
 ## Install and test
 

@@ -21,9 +21,11 @@
 
 ## Issue #1 hardware results
 
-| Device | Overall result | Evidence |
-| --- | --- | --- |
-| Miyoo Mini Flip (MY285) | Pass | Alec reported successful physical validation of the 0.0.1 test PAK. Firmware versions, display mode, and individual checklist results are unrecorded. |
-| Miyoo Mini Plus | Pending | Run the physical-device checklist on this model. |
+| Device | Overall result |
+| --- | --- |
+| Miyoo Mini Flip (MY285) | Pass |
+| Miyoo Mini Plus | Pass |
+
+Alec reported both results for the 0.0.1 test PAK. Firmware versions, display modes, and individual checklist results are unrecorded.
 
 Record Pass, Fail, or N/A with notes in the PR or issue.
