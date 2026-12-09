@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -37,7 +38,7 @@ def invoke(args, env):
     subprocess.run(args, cwd=ROOT, env=env, check=True)
 
 
-def desktop(env, command, large):
+def desktop(env, command, large, pack, data_root):
     with archive(
         "https://www.libsdl.org/release/SDL-devel-1.2.15-VC.zip",
         "7443ee5cd1bd2a0f9fa8c01acbeb4c779d0b03f9ce8a2aa47b0637d2a5461e50",
@@ -58,7 +59,8 @@ def desktop(env, command, large):
     output = ROOT / "target/debug"
     shutil.copyfile(sdl / "SDL.dll", output / "SDL.dll")
     if command == "desktop":
-        args = [str(output / "minpoke.exe")]
+        env["MINPOKE_DATA_ROOT"] = str(data_root.resolve())
+        args = [str(output / "minpoke.exe"), "--pack", pack]
         if large:
             args.append("--560p")
         invoke(args, env)
@@ -117,6 +119,21 @@ def package(env):
         "licenses/Zig-LICENSE": zig / "LICENSE",
         "licenses/Zig-glibc-LICENSES": zig / "lib/libc/glibc/LICENSES",
     }
+    for filename in ("manifest.json", "pokemon.json", "POKEAPI-LICENSE.md"):
+        name = f"data/firered/{filename}"
+        files[name] = ROOT / name
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT, env=env,
+    ))
+    for crate in sorted(metadata["packages"], key=lambda item: item["name"]):
+        if crate["source"] is None:
+            continue
+        source = Path(crate["manifest_path"]).parent
+        notices = sorted(source.glob("LICENSE*"))
+        if not notices:
+            raise SystemExit(f"Missing notices for {crate['name']}")
+        for notice in notices:
+            files[f"licenses/{crate['name']}-{crate['version']}/{notice.name}"] = notice
     zip_path = DIST / "MinPoke-miyoomini.zip"
     DIST.mkdir(exist_ok=True)
     with ZipFile(zip_path, "w", compression=ZIP_STORED) as output:
@@ -139,6 +156,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "desktop", "desktop-build", "pak"))
     parser.add_argument("--560p", action="store_true", dest="large")
+    parser.add_argument("--pack", default="firered")
+    parser.add_argument("--data-root", type=Path, default=ROOT / "data")
     args = parser.parse_args()
     if sys.platform != "win32" or os.environ.get("PROCESSOR_ARCHITECTURE") != "AMD64":
         parser.error("this build script requires x64 Windows and the MSVC Rust host")
@@ -149,7 +168,7 @@ def main():
     if args.command == "pak":
         package(env)
     else:
-        desktop(env, args.command, args.large)
+        desktop(env, args.command, args.large, args.pack, args.data_root)
 
 
 if __name__ == "__main__":
