@@ -1,0 +1,76 @@
+#pragma once
+
+#include <cstdint>
+
+namespace guide
+{
+using Id = std::uint16_t;
+using Text = std::uint16_t;
+inline constexpr Id none = 65535;
+inline constexpr std::uint8_t no_type = 255;
+
+struct Range { Id first, count; };
+
+template<class T>
+struct Table
+{
+    const T* data;
+    int size;
+    constexpr const T& operator[](int index) const { return data[index]; }
+};
+
+enum Method : std::uint8_t { level_up, tm, hm, tutor, egg };
+enum Category : std::uint8_t { status, physical, special, varies, unknown };
+enum Value : std::uint8_t { missing, numeric, inapplicable, variable, fixed_damage, never_miss };
+struct Species
+{
+    Text name, form, learn_note;
+    std::uint8_t types[2], stats[6];
+    Range learns, evolutions, family, encounters;
+};
+struct Move
+{
+    Text name;
+    std::uint8_t type, category, pp, power, accuracy, power_kind, accuracy_kind;
+    Range learners;
+};
+struct Learn { Id move; std::uint8_t method, value; };
+struct Learner { Id species; std::uint8_t methods; };
+struct Evolution { Id target; Text method, extra, availability; bool incoming; };
+struct Dex { Text name; Range entries; };
+struct DexEntry { Id species, number; };
+struct Area { Text name, parent, access; Range methods; };
+struct AreaMethod { Text name; Range encounters; };
+struct Encounter
+{
+    Id species, area, method;
+    Text condition;
+    std::uint8_t low, high, chance;
+};
+struct Pack
+{
+    const char* strings;
+    Text name;
+    Table<Species> species;
+    Table<Move> moves;
+    Table<Learn> learns;
+    Table<Learner> learners;
+    Table<Evolution> evolutions;
+    Table<Id> families, species_encounters, species_az, moves_az;
+    Table<Text> types;
+    const std::uint8_t* effectiveness;
+    Table<Dex> dexes;
+    Table<DexEntry> dex_entries;
+    Table<Id> numbers;
+    Table<Area> areas;
+    Table<AreaMethod> methods;
+    Table<Encounter> encounters;
+    Table<Text> unavailable;
+
+    const char* text(Text id) const { return strings + id; }
+    int multiplier(int attack, int defend) const
+    {
+        return effectiveness[attack * types.size + defend];
+    }
+};
+}

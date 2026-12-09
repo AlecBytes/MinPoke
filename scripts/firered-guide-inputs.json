@@ -1,0 +1,14 @@
+{
+  "encounter_condition_value_map.csv": "4e197b8c3e9c427a90f84471a18cfc55afe6838b43506118310c856e8ee8877f",
+  "encounter_condition_values.csv": "b78fd7d1aab6f6b171bc47c03b9cd3ed93bc2ffd41c24e95beb6f737a52aa124",
+  "encounter_methods.csv": "99327ac41c463b8bcca18d04b56cad3d5532fec70dd7eb869b9ca650a007e291",
+  "encounter_slots.csv": "76a42b1d7e59699d217b541284ee08780e6721c7e0979cf1a3f2e1db4083a117",
+  "encounters.csv": "edaa1ffbfee0b7db4852d0fe97ce972d321e9c7702eabcb352c28fe14e44c6ee",
+  "location_area_prose.csv": "d6ad22109434701f227ab25e5ba17aa31c5533d702fd65b0f1e6deeedab070dc",
+  "location_areas.csv": "18dec9ed306cfaa29d5528b5753c1c6960f076d1ceb931af603f21d3f8a246a7",
+  "location_names.csv": "4f901da13ab1fcd4cfeee99dd653652c2bd10afe21739f47a99ee906a99a004e",
+  "machines.csv": "fe70116e294ec7da7402bf94ffecf4e6ea8f9a28161839bd99db68c357c23e77",
+  "type_efficacy.csv": "cdd7de4066680414d0a2433af805f139f425d6350cbf998ecab559a0fe8ff587",
+  "type_efficacy_past.csv": "0d8cb1251c7f987c7978d77d6c1b9ecfc54e04474b7584b8ecf96fef498fb9d4",
+  "versions.csv": "70083465865a6a69a9aad2be3fc3915078c6ff740f14a090b1367d8ec9cfc3cd"
+}

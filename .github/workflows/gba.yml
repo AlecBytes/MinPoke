@@ -18,6 +18,9 @@ jobs:
           test "$(git -C .work/butano rev-parse HEAD)" = 67afc034335e2aa873091c6da20d9568984b8d0b
       - name: Cross-build ROM
         run: |
+          export PATH="/opt/devkitpro/devkitARM/bin:/opt/devkitpro/tools/bin:$PATH"
+          export DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM
+          python3 scripts/compile_guide.py
           arm-none-eabi-g++ --version
           make -C gba -j2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
