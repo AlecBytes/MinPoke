@@ -1,43 +1,43 @@
 # MinUI development reference
 
-## Targets and install contract
+## Platform and launch
 
-| Device | Expected MinUI platform | Status |
-| --- | --- | --- |
-| Miyoo Mini Plus | miyoomini | Hardware validation pending |
-| Miyoo Mini Flip (MY285) | miyoomini | Confirm on installed firmware; hardware validation pending |
+The platform source in upstream MinUI `v20251127-1` identifies `MY285` as Miyoo Mini Flip within `miyoomini`. The release’s Extras bundle places the Clock and Input tools in `Tools/miyoomini`. Upstream uses a separate `my355` platform for the Miyoo Flip. MinUI release notes first list Mini Flip support in `MinUI-20251023-0`. Record the actual MinUI and stock firmware versions on both test devices. [Platform source](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.c) · [Pak documentation](https://github.com/shauninman/MinUI/blob/v20251127-1/PAKS.md) · [MinUI releases](https://github.com/shauninman/MinUI/releases)
 
-The MY285 is not the larger Miyoo Flip (MY355). Upstream MinUI lists them separately and first lists Mini Flip support in MinUI-20251023-0. The upstream project was archived on 2025-11-27. Record the exact installed firmware/MinUI version on each device, rather than assuming every version is compatible.
+MinUI launches tool PAKs synchronously and starts its menu again when the tool returns. The launcher inherits `LD_LIBRARY_PATH`, which MinUI prefixes with the installed `.system/miyoomini/lib` and whose firmware paths also include `/customer/lib`. MinPoke sets `SDL_HIDE_BATTERY=1` for its process, resolves its executable relative to `launch.sh`, and records startup and exit in `LOGS_PATH/MinPoke.txt`. The fallback log lives inside the PAK. [MinUI launcher](https://github.com/shauninman/MinUI/blob/v20251127-1/skeleton/SYSTEM/miyoomini/paks/MinUI.pak/launch.sh) · [Miyoo boot environment](https://github.com/shauninman/MinUI/blob/v20251127-1/skeleton/BOOT/miyoo/app/miyoomini.sh)
 
-MinUI documents tool PAKs as directories ending in .pak with a launch.sh entry point, installed under the SD card's Tools/platform directory, not .system (which updates replace). Proposed package:
+## SDL and device behavior
 
-    Tools/
-      miyoomini/
-        MinPoke.pak/
-          launch.sh
-          minpoke
-          lib/       # only if needed
-          assets/    # only if needed
+The Miyoo platform builds against Shaun Inman’s custom SDL 1.2 fork. The released `libSDL-1.2.so.0` exports MinPoke’s video and event functions. The fork uses fbcon and the Miyoo MI_GFX path for RGB framebuffer presentation. MinPoke renders an RGB565 frame and uses SDL’s software-surface blit, flip, key event, and cleanup APIs. The x64 Windows preview uses stock SDL 1.2.15 with the same drawing code. [MinUI build recipe](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/makefile) · [SDL fork examined](https://github.com/shauninman/SDL-1.2/tree/0e0919585f2f809471ba45bdc16624ef4e887bc0)
 
-Confirm the platform path on both devices using the installed Extras bundle or existing tools. Keep install removable by deleting MinPoke.pak and any explicitly documented MinPoke-owned logs/settings. No firmware modification or additional OS installation.
+| Control or mode | MinUI Miyoo source |
+| --- | --- |
+| D-pad Up and Down | SDL keyboard Up and Down, Linux key codes 103 and 108 |
+| A and B | SDL Space and Left Ctrl, Linux key codes 57 and 29 |
+| Default mode | 640×480, 16-bit drawing surface |
+| Optional 560p mode | 752×560 when `/sys/class/graphics/fb0/modes` lists `752x560p` and `$USERDATA_PATH/enable-560p` exists |
 
-## Cross-compilation investigation
-1. Inspect MinUI's makefile.toolchain, platform sources and the associated toolchain repository. The upstream makefile uses a platform-specific Docker environment and a mounted workspace.
-2. The legacy Rust sample uses armv7-unknown-linux-gnueabihf and an ARM hard-float linker; treat this as a hypothesis, not a verified target. Check CPU architecture, float ABI, dynamic interpreter, sysroot, libc version, SDL exports and transitive dependencies against the actual device firmware and known-working binaries.
-3. Build a minimal Rust executable, then SDL rendering and input. If a Rust standard library build requires a newer libc than the device provides, investigate a compatible pinned toolchain/sysroot or another documented build strategy before adding features. Do not assume generic static musl solves vendor SDL dependencies.
-4. Use target-specific linker and pkg-config paths; prevent host library leakage. Inspect output with file and target-compatible readelf (ELF header, interpreter, NEEDED entries, symbol versions). Record pinned toolchain/container and library versions and exact build commands.
-5. Prefer one binary only if both devices pass physical tests. If separate builds are needed, document how the PAK chooses the correct artifact.
+MinPoke centers and scales its 640×480 layout within the chosen mode. The mapping and detection rule come from upstream source. The app uses SDL cleanup on exit. MinPoke leaves power and lid handling to the running platform. [Button definitions](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.h) · [Display and lid code](https://github.com/shauninman/MinUI/blob/v20251127-1/workspace/miyoomini/platform/platform.c) · [Hardware results](TESTING.md#issue-1-hardware-results)
 
-## Launcher considerations
-- Use POSIX-compatible shell and LF line endings; resolve paths relative to the launcher, quote paths and avoid hard-coded SD mount locations. Confirm executable permissions on target filesystems.
-- Inspect how existing MinUI tools inherit environment variables, library paths and process lifecycle. Do not blindly replace LD_LIBRARY_PATH or depend on OnionOS-only paths. Use private, compatible libraries only when needed and license permits distribution.
-- Capture stdout/stderr and exit status in a writable app-owned log location on SD (existing community PAKs use the platform userdata logs directory). Document location and failure recovery; keep log size reasonable.
-- Do not invoke firmware patchers, reboot/shutdown scripts, or modify existing system files. Release resources and return to the launcher on exit.
+## Cross-build and binary inspection
 
-## Display, input and power
-- Start with a 640×480 logical layout. MinUI release notes mention optional 560p mode for the Mini Flip and some Mini v4 units; test active display size, scaling and readability.
-- Confirm actual SDL key/controller events for D-pad, A and B on each device. Keep desktop keyboard mappings separate. Include startup error messages/logs.
-- Do not assume a standalone PAK inherits MinUI's emulator-specific sleep, lid-close or power behavior. Test safely and report limitations, including what happens after wake and whether clean exit still works. Do not override device power policy in the proof of concept.
+MinUI’s `makefile.toolchain` selects `union-miyoomini-toolchain`. That recipe installs the `v0.0.3` Buildroot archive and exports `arm-linux-gnueabihf-`. The archive contains GCC 8.3.0 and glibc 2.28. The published `minui.elf` and `libSDL-1.2.so.0` are ELF32 little-endian ARM, EABI5 hard-float. The launcher binary requests `/lib/ld-linux-armhf.so.3`. The SDL library requires versions through `GLIBC_2.28`. [MinUI toolchain selection](https://github.com/shauninman/MinUI/blob/v20251127-1/makefile.toolchain) · [Pinned toolchain recipe](https://github.com/shauninman/union-miyoomini-toolchain/tree/cfcae3083679de59d6600d4ba05676c654b6d24e) · [Published MinUI release](https://github.com/shauninman/MinUI/releases/tag/v20251127-1)
 
-## Deliverables for issue #1
-Reproducible desktop and target build commands, installable ZIP/PAK, dependency/license notes, test instructions and real-device status. Update this document with verified facts and exact commands when available. See [references](REFERENCES.md) and [testing](TESTING.md).
+MinPoke uses Rust 1.85.1 `armv7-unknown-linux-gnueabihf` with `target-cpu=cortex-a7`. On Windows, Zig 0.13.0 provides the linker and glibc 2.28 link target. The linker resolves MinPoke’s SDL calls against the exact SDL ELF extracted from `MinUI-20251127-1-base.zip`. The build runs directly on Windows. Its ELF uses the same class, EABI, float ABI, and interpreter as the published MinUI launcher, with runtime libraries found through the inherited MinUI environment and system defaults.
+
+| ELF | Direct shared libraries |
+| --- | --- |
+| `minpoke` | `libSDL-1.2.so.0`, `libpthread.so.0`, `libc.so.6`, `libdl.so.2`, `ld-linux-armhf.so.3` |
+| MinUI `libSDL-1.2.so.0` | `libmi_sys.so`, `libmi_ao.so`, `libmi_gfx.so`, `libcam_os_wrapper.so`, `libmsettings.so`, `libm.so.6`, `libdl.so.2`, `libpthread.so.0`, `libc.so.6` |
+
+The MinPoke executable references `GLIBC_2.4`, `GLIBC_2.16`, `GLIBC_2.18`, and `GLIBC_2.28`. The PAK uses SDL from the installed MinUI and vendor libraries from firmware. Only the app, launcher, licenses, and source information are packaged. To reproduce the build and inspect it with GNU readelf (available from MSYS2/binutils on Windows):
+
+```powershell
+rustup target add armv7-unknown-linux-gnueabihf
+python scripts/build.py pak
+readelf -h -l -d -V -A target/armv7-unknown-linux-gnueabihf/release/minpoke
+readelf -h -d -V -A .work/miyoo-sdl/libSDL-1.2.so.0
+python -m zipfile -l dist/MinPoke-miyoomini.zip
+```
+
+This evidence covers the published toolchain and runtime files. See [testing](TESTING.md) for the checks on each device’s installed MinUI and firmware.

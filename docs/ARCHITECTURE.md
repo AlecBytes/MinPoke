@@ -1,23 +1,14 @@
-# Architecture direction
+# Architecture
 
-Status: proposed until the first device proof of concept is validated.
+## Issue #1 implementation
 
-## Decisions
-- Native Rust application built with Cargo, packaged as a MinUI tool PAK.
-- SDL2 via Rust bindings is the preferred first attempt. The Miyoo-specific SDL build may differ from desktop SDL2. Use the verified device ABI rather than choosing a renderer solely for desktop convenience.
-- Development on Windows with a desktop keyboard-driven test mode; use a pinned Linux/Docker or WSL cross-build if practical. No browser, Tauri, or emulator dependency.
-- One shared source tree. Prefer one target binary for both handhelds if proven compatible; otherwise separate build artifacts without forking app behavior.
+MinPoke is a native Rust/Cargo application packaged as a MinUI tool. One ARM hard-float build targets the Miyoo Mini Plus and Mini Flip (MY285). [Hardware results](TESTING.md#issue-1-hardware-results)
 
-## Minimal boundaries
-- App state: menu items, current selection, actions and exit request. Pure Rust, testable independently.
-- Input: translate desktop keyboard and verified device events into logical Up, Down, Accept, Back.
-- Rendering: SDL/device setup, frame drawing, text and selection. Begin with a 640×480 logical design; preserve readability on any active 560p mode.
-- Platform/package: launch script, logging, process cleanup and runtime library selection.
-
-These are conceptual boundaries, not a required module tree or framework. A few small modules are sufficient. Use a small redistributable font or another simple text solution; avoid SDL_ttf if it introduces unnecessary unproven dependencies. Pace rendering to avoid busy loops.
+- `src/menu.rs` handles the selection, placeholder feedback and exit without SDL.
+- `src/frame.rs` draws an RGB565 frame from a 640×480 logical layout using original bitmap glyphs. The same code scales to the 752×560 mode and draws the Windows preview.
+- `src/sdl.rs` isolates the SDL 1.2 ABI, surface lifecycle and event mapping. The app waits for SDL events and draws when the menu or window changes. Windows uses stock SDL 1.2.15. The Miyoo uses MinUI’s installed SDL fork. [Runtime and ABI evidence](MINUI-DEVELOPMENT.md)
+- `pak/launch.sh` inherits the MinUI launch environment, records diagnostics on the SD card and returns the process status. `scripts/build.py` pins and verifies external inputs, builds the executable and packages the test PAK.
 
 ## Later work
-Once the hardware milestone passes, evaluate offline SQLite/rusqlite and a build-time data importer. Keep data keyed by game version; do not conflate species, regional numbers, version-specific moves and evolution rules. Do not add these dependencies or design a complete data schema in issue #1. Future graphics and data licensing must be reviewed separately.
 
-## Unresolved
-Exact Rust target/ABI, glibc compatibility, SDL backend, controls, display modes, suspend/lid behavior, library bundle and package layout must be verified against the installed firmware. See [MinUI development](MINUI-DEVELOPMENT.md).
+Once the hardware milestone passes, evaluate offline SQLite/rusqlite and a build-time data importer. Keep data keyed by game version and distinguish species, regional numbers, version-specific moves and evolution rules. Future graphics and data licensing must be reviewed separately.
