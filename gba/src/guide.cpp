@@ -13,6 +13,8 @@ constexpr const char* home_notes[] = {
     "FireRed encounters", "Buttons & search",
 };
 constexpr View destinations[] = {View::dex, View::types, View::moves, View::locations, View::help};
+constexpr const char* move_order_labels[] = {"A-Z", "Catalog order", "TM moves only", "HM moves only"};
+constexpr int move_order_count = sizeof(move_order_labels) / sizeof(move_order_labels[0]);
 constexpr const char* tabs[] = {"Overview", "Learnset", "Evolution", "Defense", "Locations"};
 constexpr const char* methods[] = {"Start", "TM", "HM", "Tutor", "Egg"};
 constexpr const char* learn_groups[] = {"All", "Level-up", "TM/HM", "Tutor", "Egg"};
@@ -228,9 +230,18 @@ void App::collect(const Page& p)
         break;
     }
     case View::moves:
-        for(int i = 0; i < _pack.moves.size; ++i)
+    {
+        Table<Id> order = _pack.moves_az;
+        switch(p.move_order)
         {
-            const Id id = p.alphabetical ? _pack.moves_az[i] : Id(i);
+        case MoveOrder::name: break;
+        case MoveOrder::catalog: order = {nullptr, _pack.moves.size}; break;
+        case MoveOrder::tm: order = _pack.tm_moves; break;
+        case MoveOrder::hm: order = _pack.hm_moves; break;
+        }
+        for(int i = 0; i < order.size; ++i)
+        {
+            const Id id = order.data ? order[i] : Id(i);
             const Move& move = _pack.moves[id];
             if((p.type < 0 || p.type == move.type) && matches(p.query, _pack.text(move.name)))
             {
@@ -238,6 +249,7 @@ void App::collect(const Page& p)
             }
         }
         break;
+    }
     case View::locations:
         for(int i = 0; i < _pack.areas.size; ++i)
         {
@@ -277,6 +289,7 @@ int App::count(const Page& p)
     {
     case View::home: return 5;
     case View::filter: return _pack.types.size + 1;
+    case View::move_sort: return move_order_count;
     case View::dex: case View::moves: case View::locations: case View::types: return _count;
     case View::move: return p.tab ? _pack.moves[p.id].learners.count : 0;
     case View::area: return _pack.areas[p.id].methods.count;
@@ -312,7 +325,6 @@ void App::open(View view, Id id)
     Page next;
     next.view = view;
     next.id = id;
-    next.alphabetical = view == View::moves;
     _pages[++_depth] = next;
 }
 
@@ -325,6 +337,18 @@ void App::activate(Page& p)
     case View::home: open(destinations[p.selection]); break;
     case View::dex: open(View::pokemon, item.id); break;
     case View::moves: open(View::move, item.id); break;
+    case View::move_sort:
+    {
+        Page& moves = _pages[_depth - 1];
+        const auto order = static_cast<MoveOrder>(p.selection);
+        if(moves.move_order != order)
+        {
+            moves.move_order = order;
+            moves.selection = moves.top = 0;
+        }
+        --_depth;
+        break;
+    }
     case View::locations: open(View::area, item.id); break;
     case View::area: open(View::method, item.id); break;
     case View::method: open(View::encounter, item.id); break;
@@ -441,7 +465,14 @@ void App::press(Button button)
             p.selection = p.top = 0;
             return;
         }
-        if(button == Button::right && p.view != View::locations)
+        if(button == Button::right && p.view == View::moves)
+        {
+            const int selected_order = static_cast<int>(p.move_order);
+            open(View::move_sort);
+            if(!_stack_full) { page().selection = selected_order; }
+            return;
+        }
+        if(button == Button::right && p.view == View::dex)
         {
             p.alphabetical = !p.alphabetical;
             p.selection = p.top = 0;
@@ -514,6 +545,7 @@ Row App::row(Page& p, int index)
     {
     case View::home: title.add(home_names[index]); break;
     case View::filter: title.add(index ? _pack.text(_pack.types[index - 1]) : "All types"); break;
+    case View::move_sort: title.add(move_order_labels[index]); break;
     case View::dex:
     {
         Id id = _results[index];
@@ -527,7 +559,6 @@ Row App::row(Page& p, int index)
         const Move& move = _pack.moves[output.id];
         title.add(_pack.text(move.name));
         right.add(move.type == no_type ? "Varies/?" : _pack.text(_pack.types[move.type]));
-        if(move.machine) { right.add(' ').machine(move.machine); }
         break;
     }
     case View::locations:
@@ -635,7 +666,7 @@ void App::header(Frame& frame, Page& p)
         break;
     case View::moves:
         heading.add("Moves");
-        subtitle.add(p.alphabetical ? "A-Z" : "Catalog order");
+        subtitle.add(move_order_labels[static_cast<int>(p.move_order)]);
         if(p.type >= 0) { subtitle.add(" / ").add(_pack.text(_pack.types[p.type])); }
         hint = "L/R Page Start:Find Sel:Type";
         break;
@@ -685,6 +716,11 @@ void App::header(Frame& frame, Page& p)
         heading.add("Encounter");
         subtitle.add(_pack.text(_pack.methods[_pack.encounters[p.id].method].name));
         break;
+    case View::move_sort:
+        heading.add("Sort Moves");
+        subtitle.add("TM/HM views: number order");
+        hint = "A Apply             B Cancel";
+        break;
     case View::filter:
         heading.add("Filter by type");
         subtitle.add("Pick one type");
@@ -714,6 +750,7 @@ void App::header(Frame& frame, Page& p)
 void App::build_rows(Frame& frame, Page& p)
 {
     const int total = count(p);
+    if(p.view == View::moves) { frame.put(17, 1, "> Sort            B Back", muted); }
     if(!total)
     {
         const char* empty = "No matches";
@@ -772,7 +809,6 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.top + visible < total) { frame.put(15, 28, "v", accent); }
     frame.put(15, 1, summary, muted, 24);
     if(p.view == View::dex) { frame.put(17, 1, "< Scope  > Sort   B Back", muted); }
-    if(p.view == View::moves) { frame.put(17, 1, "> Sort            B Back", muted); }
     if(p.view == View::types) { frame.put(17, 1, "Type only / Gen III", muted); }
     if(p.view == View::pokemon && p.tab == 1)
     {

@@ -58,7 +58,7 @@ struct Pack
     Table<Learn> learns;
     Table<Learner> learners;
     Table<Evolution> evolutions;
-    Table<Id> families, species_encounters, species_az, moves_az;
+    Table<Id> families, species_encounters, species_az, moves_az, tm_moves, hm_moves;
     Table<Text> types;
     const std::uint8_t* effectiveness;
     Table<Dex> dexes;

@@ -27,8 +27,10 @@ enum class Button { up, down, left, right, a, b, l, r, start, select };
 enum class View
 {
     home, dex, moves, locations, types, help, filter, search, pokemon,
-    move, area, method, encounter,
+    move, area, method, encounter, move_sort,
 };
+
+enum class MoveOrder { name, catalog, tm, hm };
 
 struct Page
 {
@@ -40,6 +42,7 @@ struct Page
     int scope = 0;
     int type = -1;
     bool alphabetical = false;
+    MoveOrder move_order = MoveOrder::name;
     char query[23] = {};
 };
 

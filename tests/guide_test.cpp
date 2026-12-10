@@ -113,8 +113,15 @@ bool learns(Id sid, const Move& target, int method, int value)
         assert(machine < hm_offset + 9 && !filled[machine]);
         filled[machine] = true;
     }
-    for(int i = 1; i <= 50; ++i) { assert(filled[i]); }
-    for(int i = 1; i <= 8; ++i) { assert(filled[hm_offset + i]); }
+    assert(pack.tm_moves.size == 50 && pack.hm_moves.size == 8);
+    for(int i = 0; i < pack.tm_moves.size; ++i)
+    {
+        assert(filled[i + 1] && pack.moves[pack.tm_moves[i]].machine == i + 1);
+    }
+    for(int i = 0; i < pack.hm_moves.size; ++i)
+    {
+        assert(filled[hm_offset + i + 1] && pack.moves[pack.hm_moves[i]].machine == hm_offset + i + 1);
+    }
     assert(move("Growl").category == status);
     assert(move("Swift").accuracy_kind == never_miss && move("Swift").power == 60);
     assert(move("Seismic Toss").power_kind == fixed_damage);
@@ -182,12 +189,27 @@ bool learns(Id sid, const Move& target, int method, int value)
     shown(app, "Defense");
     keys(app, {B::b, B::down, B::a});
     shown(app, "Absorb");
-    keys(app, {B::down, B::down, B::down});
-    shown(app, "TM40");
+    const auto all_moves = screen(app);
+    keys(app, {B::right});
+    shown(app, "Sort Moves");
+    keys(app, {B::down, B::b});
+    assert(screen(app) == all_moves);
+    keys(app, {B::right, B::down, B::down, B::a});
+    shown(app, "1/50");
+    shown(app, "Focus Punch");
+    assert(screen(app).find("TM01") == std::string::npos);
+    const auto tm_moves = screen(app);
     keys(app, {B::a});
     shown(app, "Machine");
-    shown(app, "TM40");
-    keys(app, {B::b, B::up, B::up, B::up});
+    shown(app, "TM01");
+    keys(app, {B::b});
+    assert(screen(app) == tm_moves);
+    keys(app, {B::right, B::down, B::a});
+    shown(app, "1/8");
+    shown(app, "Cut");
+    assert(screen(app).find("Focus Punch") == std::string::npos);
+    keys(app, {B::right, B::up, B::up, B::up, B::a});
+    assert(screen(app) == all_moves);
     keys(app, {B::a, B::right, B::down, B::a});
     assert(app.current().view == View::pokemon);
     keys(app, {B::b, B::b, B::b, B::down, B::a, B::a, B::a, B::a});

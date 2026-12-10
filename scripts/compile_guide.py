@@ -248,6 +248,8 @@ def compile_pack(directory):
         ("Id", "species_encounters", species_encounters),
         ("Id", "species_az", sorted(range(len(species)), key=lambda i: (species[i]["name"].casefold(), numbers[i]))),
         ("Id", "moves_az", sorted(range(len(moves)), key=move_names.__getitem__)),
+        ("Id", "tm_moves", [move_ids[move_by_machine[code]] for code in sorted(move_by_machine) if code < HM_OFFSET]),
+        ("Id", "hm_moves", [move_ids[move_by_machine[code]] for code in sorted(move_by_machine) if code > HM_OFFSET]),
         ("Text", "types", types), ("Dex", "dexes", dexes),
         ("DexEntry", "dex_entries", dex_entries), ("Id", "numbers", numbers),
         ("Area", "areas", areas), ("AreaMethod", "methods", methods),
