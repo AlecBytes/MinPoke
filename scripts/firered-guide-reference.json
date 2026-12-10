@@ -1,0 +1,11 @@
+{
+  "include/constants/moves.h": "79d5b93423006c25e6ee47355b15f403b2534616fd6b638e1755e5886d378194",
+  "src/battle_main.c": "c290d325761d68c059f02dc21cc6178d4bbefa0d06ffddc8879341c090d37928",
+  "src/data/battle_moves.h": "54e08c749547afaf73eb2f1e4f4e3023f4d8e186d2f608c29bd6419c291b5384",
+  "src/data/ingame_trades.h": "57149576e97191983aefed0ed4afd6969f34b5afdb34e1842573834fcd64c45f",
+  "src/data/pokemon/egg_moves.h": "dbc39729ba62ae2b70c9dded2c32b18f55c9ea409a867c0720c30617008da758",
+  "src/data/pokemon/tmhm_learnsets.h": "92bf603f90469ccae0398902db943770e2cb12cb910883b42a552cff07cff31f",
+  "src/data/pokemon/tutor_learnsets.h": "d09053c6fa423a6838fa1eb2c5c28701305e3895ee6b894dc46113be57019e76",
+  "src/data/wild_encounters.json": "a6399199987e1bdf8502e9bfdcfc9d8ad57d74df206d22ba20f020492bd3bf7c",
+  "src/field_specials.c": "9c49d3702f0f4dcba61ae26bccefce1c26fbd1247475289dd821780bc537d1d9"
+}

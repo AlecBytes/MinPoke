@@ -2,3 +2,9 @@
 /dist/
 /target/
 /scripts/__pycache__/
+/gba/build/
+/gba/generated/
+/gba/MinPoke.elf
+/gba/MinPoke.gba
+/gba/MinPoke.map
+/tests/__pycache__/

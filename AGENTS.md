@@ -1,26 +1,19 @@
-# MinPoke — coding agent instructions
+# MinPoke coding agent instructions
 
-## Mission and scope
-MinPoke is a native, offline, controller-first Pokémon reference application for MinUI. Start with Pokémon FireRed and the Miyoo Mini Plus and Miyoo Mini Flip (MY285, not the MY355 Miyoo Flip). Do not require a firmware switch.
+## Mission
 
-Read the assigned GitHub issue first. Read [product direction](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [MinUI development](docs/MINUI-DEVELOPMENT.md), [references](docs/REFERENCES.md) and [testing](docs/TESTING.md) as relevant. The issue defines the current deliverable; the roadmap is not authorization to implement later features.
+MinPoke is a standalone, offline Game Boy Advance homebrew reference ROM. The first guide covers original English Pokémon FireRed. The same ROM targets Miyoo Mini Plus and Miyoo Mini Flip MY285 on MinUI and GKD Pixel 2 on TortOS through their GBA emulators.
+
+Read the assigned issue first and consult [product](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [data](docs/FIRERED-DATA.md), [references](docs/REFERENCES.md) and [testing](docs/TESTING.md) as relevant. Issue #16 integrates #6–#10. The roadmap does not authorize later work.
 
 ## Engineering
-- Rust and Cargo are the primary stack. Preserve the verified MinUI SDL 1.2 and ARM hard-float integration. Explain significant departures before introducing them.
-- Keep menu/navigation logic testable without hardware. Keep platform, rendering and input boundaries simple; avoid unnecessary layers and dependencies.
-- Design for a small screen, physical buttons, readable text and fast offline startup. Never require touch, a network connection, or a browser.
-- Prefer reproducible pinned builds. Commit Cargo.lock for the application. Document build/package commands and required toolchain versions. Never commit build outputs, credentials, proprietary SDK binaries or unlicensed assets.
-- Use safe Rust where practical; isolate and document unsafe FFI. Handle expected failures without silently crashing.
-- A third-party PAK must not modify firmware, MinUI's .system tree, other PAKs, ROMs, saves or global settings. Keep writes limited to app-owned files and diagnostic logs on the SD card.
+
+- Use C++, Butano and devkitARM with pinned versions. Keep controller navigation testable on a host and rendering native to 240×160.
+- Compile validated pack-local tables into cartridge ROM. Avoid runtime JSON, files, networking, emulator integrations, save writes and unbounded allocations.
+- Keep data import and verification in Python. Validate schema, references, limits, encoding and historical behavior. Distinguish catalog membership from availability and known facts from gaps.
+- Preserve GPLv3 and applicable upstream notices. Exclude Pokémon game binaries, commercial art and copied game flavor text.
+- Rust, SDL and the original MinUI PAK are legacy. Keep their historical verification available.
 
 ## Workflow
-- Work on a feature branch for the assigned issue; avoid unrelated refactors. Do not merge your own PR or close issues without owner approval.
-- Run applicable checks (cargo fmt --check, cargo clippy, cargo test, desktop smoke test, target build and package inspection). Document commands, results, omissions and why.
-- Open a PR referencing the issue with a summary, evidence, artifact location, install/test steps, limitations and remaining hardware checks.
-- For issues requiring owner hardware validation, use "Refs #N", not automatic closing keywords, until the owner confirms the checks.
-- Distinguish desktop success, cross-build success and actual device success. Never mark hardware tests as passed without real evidence.
-- Update README and relevant docs with verified findings and decisions. Do not describe proposed commands as working until tested.
-- Preserve the repository LICENSE. Review dependency/source/asset terms separately; public visibility is not permission to copy.
 
-## Current milestone
-Issue #4 adds the offline FireRed Pokédex list and minimal details, versioned data packs, and a test PAK for both handhelds. Keep data import outside the app and each pack self-contained. Later features need their own issues.
+Use one issue branch and PR. Run host tests, audits, cross-build, ROM inspection and desktop mGBA checks. Report actual evidence, exact revisions and pending hardware checks. Include a downloadable ROM, screenshots, checksums and installation steps for the three models. Use Refs #N pending owner feedback. Never self-merge, publish a release or close the issues without owner approval.

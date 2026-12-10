@@ -1,0 +1,321 @@
+"""Compile a versioned guide pack into immutable C++ cartridge tables."""
+
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+METHODS = ("level-up", "tm", "hm", "tutor", "egg")
+CATEGORIES = ("status", "physical", "special", "varies", "unknown")
+VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss", "one_hit_ko", "no_standard_roll")
+GLYPHS = {"♀": 127, "♂": 128, "é": 129, "’": 39, "–": 45, "—": 45}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def load(directory, name, default=None):
+    path = directory / (name + ".json")
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def encoding(label):
+    out = []
+    for char in label:
+        code = GLYPHS.get(char, ord(char))
+        require(32 <= code <= 129, f"Unsupported UI character {char!r} in {label!r}")
+        out.append(code)
+    return bytes(out)
+
+
+def index(rows):
+    result = {row["id"]: i for i, row in enumerate(rows)}
+    require(len(result) == len(rows), "Duplicate pack-local IDs")
+    return result
+
+
+def bounded(number, low, high):
+    require(type(number) is int and low <= number <= high, f"Out of bounds: {number}")
+    return number
+
+
+def add_range(table, records):
+    begin = len(table)
+    table.extend(records)
+    bounded(len(table), 0, 65534)
+    return [begin, len(table) - begin]
+
+
+def evolution_label(condition):
+    kind = condition["kind"]
+    label = {
+        "level": lambda: f'Level {bounded(condition["level"], 1, 100)}',
+        "item": lambda: condition["item"],
+        "trade": lambda: "Trade" + (" with " + condition["held_item"] if condition.get("held_item") else ""),
+        "friendship": lambda: f'Friendship {bounded(condition["minimum"], 1, 255)}',
+        "beauty": lambda: f'Beauty {bounded(condition["minimum"], 1, 255)}',
+        "other": lambda: condition["label"],
+        "unknown": lambda: "Method unknown",
+    }[kind]()
+    return label, condition.get("extra", "")
+
+
+def compile_pack(directory):
+    manifest = load(directory, "manifest")
+    require(manifest["schema_version"] in (1, 2), "Unsupported pack version")
+    catalog = load(directory, "pokemon")
+    details = load(directory, "details", {})
+    extra = load(directory, "guide", {})
+    require("details" not in manifest["sections"] or details, "Missing declared detail section")
+    require(not extra or extra["schema_version"] == 1, "Unsupported guide supplement version")
+    species = catalog["species"]
+    species_id = index(species)
+    require(0 < len(species) <= 512, "Species count outside UI capacity")
+    all_types = catalog["types"]
+    index(all_types)
+    type_rows = [row for row in all_types if row["id"] != "unknown"]
+    type_id = index(type_rows)
+    require(0 < len(type_rows) <= 24, "Type count outside UI capacity")
+
+    strings = bytearray(b"\0")
+    offsets = {b"": 0}
+    def text(label):
+        string = encoding(label)
+        if string not in offsets:
+            offsets[string] = len(strings)
+            strings.extend(string + b"\0")
+            bounded(len(strings), 1, 65534)
+        return offsets[string]
+
+    pack_name = text(manifest["name"])
+    types = [text(row["name"]) for row in type_rows]
+    matrix = extra.get("matrix", {})
+    if matrix:
+        require(set(matrix) == set(type_id) and all(set(row) == set(type_id) for row in matrix.values()),
+                "Type chart must cover all active types")
+    chart = [[matrix[a][b] for b in type_id] for a in type_id] if matrix else []
+    require(all(value in (0, 1, 2, 4) for row in chart for value in row), "Invalid multiplier")
+
+    dex_entries, dexes = [], []
+    numbers = [0] * len(species)
+    catalog_dex = max(catalog["dexes"], key=lambda dex: len(dex["entries"]))
+    index(catalog["dexes"])
+    for dex in catalog["dexes"]:
+        entries = [(species_id[row["species"]], bounded(row["number"], 1, 999))
+                   for row in dex["entries"]]
+        require(len(entries) == len(set(a for a, _ in entries)) == len(set(b for _, b in entries)),
+                "Duplicate dex ID or number")
+        entries.sort(key=lambda entry: entry[1])
+        dexes.append([text(dex["name"]), add_range(dex_entries, entries)])
+        for key, number in entries:
+            if dex is catalog_dex or not numbers[key]:
+                numbers[key] = number
+    require(all(numbers) and 0 < len(dexes) <= 8, "Dex entries must cover all species")
+
+    moves = details.get("moves", {})
+    move_ids = {key: i for i, key in enumerate(moves)}
+    require(len(moves) <= 512, "Move count outside UI capacity")
+    raw_details = details.get("species", {})
+    raw_methods = extra.get("learn_methods", {})
+    metadata = extra.get("move_metadata", {})
+    require(set(raw_details) <= set(species_id) and set(raw_methods) <= set(species_id)
+            and set(metadata) <= set(move_ids), "Unexpected detail ID")
+    learns_by_species = defaultdict(list)
+    learns_by_move = defaultdict(dict)
+    for key in species_id:
+        level_up = raw_details.get(key, {}).get("level_up") or []
+        rows = [(row["move_id"], "level-up", bounded(row["level"], 1, 100)) for row in level_up]
+        require([r[2] for r in rows] == sorted(r[2] for r in rows), f"Unsorted level-up rows: {key}")
+        rows += sorted(raw_methods.get(key, []), key=lambda row: (METHODS.index(row[1]), row[2]))
+        require(len(rows) == len({tuple(row) for row in rows}), f"Duplicate learn entries: {key}")
+        bounded(len(rows), 0, 512)
+        for move, method, value in rows:
+            method_id = METHODS.index(method)
+            if method_id:
+                value = bounded(value, 1, 50 if method == "tm" else 8) if method in ("tm", "hm") else bounded(value, 0, 0)
+            sid, mid = species_id[key], move_ids[move]
+            learns_by_species[sid].append([mid, method_id, value])
+            reverse = learns_by_move[mid]
+            reverse[sid] = reverse.get(sid, 0) | (1 << method_id)
+
+    learners, move_rows = [], []
+    for key, move in moves.items():
+        move_type = move.get("type_id")
+        require(move_type in type_id or move_type in ("unknown", None), f"Unknown move type: {move_type}")
+        pp = bounded(move.get("pp") or 0, 0, 64)
+        power = bounded(move.get("power") or 0, 0, 255)
+        accuracy = bounded(move.get("accuracy") or 0, 0, 100)
+        category, power_kind, accuracy_kind = metadata.get(
+            key, ["unknown", "numeric" if power else "missing", "numeric" if accuracy else "missing"],
+        )
+        require(power_kind != "numeric" or power, f"Missing power for {key}")
+        require(accuracy_kind != "numeric" or accuracy, f"Missing accuracy for {key}")
+        reverse = sorted(learns_by_move[move_ids[key]].items(), key=lambda item: numbers[item[0]])
+        move_rows.append([text(move["name"]), type_id.get(move_type, 255),
+                          CATEGORIES.index(category), pp, power, accuracy, VALUES.index(power_kind),
+                          VALUES.index(accuracy_kind), add_range(learners, reverse)])
+
+    neighbors = defaultdict(set)
+    by_species = defaultdict(list)
+    seen_edges = set()
+    for row in details.get("evolutions", []):
+        first, second = (species_id[row[k]] for k in ("from", "to"))
+        require(first != second and (first, second) not in seen_edges, "Invalid evolution link")
+        seen_edges.add((first, second))
+        rule = row["availability"]
+        require(rule["kind"] in ("available", "restricted", "unavailable", "unknown"),
+                "Unexpected availability kind")
+        availability = (rule["reason"] if rule["kind"] in ("restricted", "unavailable")
+                        else "Availability unknown" if rule["kind"] == "unknown" else "")
+        if rule["kind"] == "unavailable":
+            availability = "Unavailable: " + availability
+        method, extra_condition = map(text, evolution_label(row["condition"]))
+        for source, target, incoming in ((first, second, 0), (second, first, 1)):
+            neighbors[source].add(target)
+            by_species[source].append([target, method, extra_condition, text(availability), incoming])
+
+    areas, methods, encounters = [], [], []
+    areas_raw = extra.get("areas", [])
+    index(areas_raw)
+    require(len(areas_raw) <= 512, "Area count outside UI capacity")
+    encounter_lookup = defaultdict(list)
+    for area in areas_raw:
+        area_id = len(areas)
+        method_begin = len(methods)
+        for name, entries in area["methods"].items():
+            encounter_begin = len(encounters)
+            method_id = len(methods)
+            for key, low, high, chance, condition in entries:
+                sid = species_id[key]
+                bounded(high, bounded(low, 0, 100), 100)
+                bounded(chance, 0, 100)
+                encounter_lookup[sid].append(len(encounters))
+                encounters.append([sid, area_id, method_id, text(condition), low, high, chance])
+            require(encounter_begin < len(encounters), "Empty encounter method")
+            methods.append([text(name), [encounter_begin, len(encounters) - encounter_begin]])
+        areas.append([text(area["name"]), text(area.get("parent", "")), text(area.get("access", "")),
+                      [method_begin, len(methods) - method_begin]])
+    bounded(len(encounters), 0, 65534)
+    bounded(len(methods), 0, 65534)
+
+    evolutions, families, learns, species_rows, species_encounters = [], [], [], [], []
+    for sid, row in enumerate(species):
+        data = raw_details.get(row["id"], {})
+        type_keys = row["types"]
+        require(1 <= len(type_keys) <= 2 and len(type_keys) == len(set(type_keys)), "Invalid species types")
+        type_slots = [type_id[key] for key in type_keys]
+        stats = data.get("stats")
+        require(stats is None or (len(stats) == 6 and all(bounded(stat, 1, 255) for stat in stats)),
+                "Invalid base stats")
+        note = data.get("level_up_unavailable") or ("Level-up data unavailable" if data.get("level_up") is None else "")
+        family = {sid}
+        pending = [sid]
+        while pending:
+            for other in neighbors[pending.pop()] - family:
+                family.add(other)
+                pending.append(other)
+        species_rows.append([
+            text(row["name"]), text(data.get("form", "")), text(note),
+            (type_slots + [255])[:2], stats or [0] * 6,
+            add_range(learns, learns_by_species[sid]), add_range(evolutions, by_species[sid]),
+            add_range(families, sorted(family, key=lambda member: numbers[member])),
+            add_range(species_encounters, encounter_lookup[sid]),
+        ])
+
+    unavailable = extra.get("unavailable", {})
+    require(set(unavailable) <= set(species_id), "Unknown unavailable species")
+    require(not any(encounter_lookup[species_id[key]] for key in unavailable), "Availability contradicts known locations")
+    move_names = [row["name"].casefold() for row in moves.values()]
+    tables = [
+        ("Species", "species", species_rows), ("Move", "moves", move_rows),
+        ("Learn", "learns", learns), ("Learner", "learners", learners),
+        ("Evolution", "evolutions", evolutions), ("Id", "families", families),
+        ("Id", "species_encounters", species_encounters),
+        ("Id", "species_az", sorted(range(len(species)), key=lambda i: (species[i]["name"].casefold(), numbers[i]))),
+        ("Id", "moves_az", sorted(range(len(moves)), key=move_names.__getitem__)),
+        ("Text", "types", types), ("Dex", "dexes", dexes),
+        ("DexEntry", "dex_entries", dex_entries), ("Id", "numbers", numbers),
+        ("Area", "areas", areas), ("AreaMethod", "methods", methods),
+        ("Encounter", "encounters", encounters),
+        ("Text", "unavailable", [text(unavailable.get(row["id"], "")) for row in species]),
+    ]
+    return strings, pack_name, chart, tables
+
+
+def initializer(row):
+    if isinstance(row, (tuple, list)):
+        return "{" + ", ".join(map(initializer, row)) + "}"
+    return str(row)
+
+
+def write_pack(directory, output):
+    strings, pack_name, chart, tables = compile_pack(directory)
+    lines = ["// Generated by scripts/compile_guide.py.", "#pragma once",
+             '#include "guide_data.hpp"', "namespace guide::compiled {",
+             "inline constexpr char strings[] ="]
+    for i in range(0, len(strings), 64):
+        lines.append('    "' + "".join(f"\\{b:03o}" for b in strings[i:i + 64]) + '"')
+    lines[-1] += ";"
+    if chart:
+        lines += ["inline constexpr std::uint8_t effectiveness[] = {",
+                  *("    " + ", ".join(map(str, row)) + "," for row in chart), "};"]
+    else:
+        lines.append("inline constexpr const std::uint8_t* effectiveness = nullptr;")
+    for kind, name, rows in tables:
+        if rows:
+            lines += [f"inline constexpr {kind} {name}[] = {{",
+                      *("    " + initializer(row) + "," for row in rows), "};"]
+    lines += ["inline constexpr Pack pack = {", f"    strings, {pack_name},"]
+    for _, name, rows in tables:
+        lines.append(f"    {{{name if rows else 'nullptr'}, {len(rows)}}},")
+        if name == "types":
+            lines.append("    effectiveness,")
+    lines += ["};", "}"]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
+    print("Compiled:", ", ".join(f"{name}={len(rows)}" for _, name, rows in tables),
+          f"strings={len(strings)} bytes")
+
+
+def write_font(output):
+    # Reuse the project's original font across both runtimes.
+    source = (ROOT / "src/frame.rs").read_text(encoding="utf-8")
+    rows = {ord(char): [int(part.strip()) for part in bits.split(",")]
+            for char, bits in re.findall(r"'([^'])'(?: \| '[^']+')? => \[([0-9, ]+)\]", source)
+            if len(bits.split(",")) == 7}
+    rows[39] = [4, 4, 8, 0, 0, 0, 0]
+    rows[32] = [0] * 7
+    for char, code in GLYPHS.items():
+        if ord(char) in rows and code >= 127:
+            rows[code] = rows[ord(char)]
+    rows.update({
+        ord("?"): [14, 17, 1, 6, 4, 0, 4],
+        ord("!"): [4, 4, 4, 4, 4, 0, 4],
+        ord("("): [2, 4, 8, 8, 8, 4, 2], ord(")"): [8, 4, 2, 2, 2, 4, 8],
+        ord("["): [14, 8, 8, 8, 8, 8, 14], ord("]"): [14, 2, 2, 2, 2, 2, 14],
+        ord("&"): [12, 18, 20, 8, 21, 18, 13], ord("_"): [0, 0, 0, 0, 0, 0, 31],
+        ord("\""): [10, 10, 0, 0, 0, 0, 0], ord("*"): [0, 21, 14, 31, 14, 21, 0],
+        ord("|"): [4, 4, 4, 4, 4, 4, 4], ord("~"): [0, 0, 9, 22, 0, 0, 0],
+    })
+    output.parent.mkdir(parents=True, exist_ok=True)
+    glyphs = "\n".join("    " + initializer(rows.get(code, rows[ord("?")])) + ","
+                       for code in range(32, 130))
+    output.write_text("#pragma once\ninline constexpr unsigned char glyphs[][7] = {\n"
+                      + glyphs + "\n};\n", encoding="ascii", newline="\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pack", type=Path, default=ROOT / "data/firered")
+    parser.add_argument("--output", type=Path, default=ROOT / "gba/generated")
+    args = parser.parse_args()
+    write_pack(args.pack, args.output / "compiled_pack.hpp")
+    write_font(args.output / "font.hpp")
+
+
+if __name__ == "__main__":
+    main()
