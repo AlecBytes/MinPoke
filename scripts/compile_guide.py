@@ -8,6 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
+HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
 VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss", "one_hit_ko", "no_standard_roll")
 GLYPHS = {"♀": 127, "♂": 128, "é": 129, "’": 39, "–": 45, "—": 45}
@@ -126,6 +127,8 @@ def compile_pack(directory):
             and set(metadata) <= set(move_ids), "Unexpected detail ID")
     learns_by_species = defaultdict(list)
     learns_by_move = defaultdict(dict)
+    machine_by_move = {}
+    move_by_machine = {}
     for key in species_id:
         level_up = raw_details.get(key, {}).get("level_up") or []
         rows = [(row["move_id"], "level-up", bounded(row["level"], 1, 100)) for row in level_up]
@@ -135,8 +138,15 @@ def compile_pack(directory):
         bounded(len(rows), 0, 512)
         for move, method, value in rows:
             method_id = METHODS.index(method)
-            if method_id:
-                value = bounded(value, 1, 50 if method == "tm" else 8) if method in ("tm", "hm") else bounded(value, 0, 0)
+            if method in ("tm", "hm"):
+                value = bounded(value, 1, 50 if method == "tm" else 8)
+                machine = value + (HM_OFFSET if method == "hm" else 0)
+                require(machine_by_move.setdefault(move, machine) == machine,
+                        f"Conflicting machine numbers for {move}")
+                require(move_by_machine.setdefault(machine, move) == move,
+                        f"Conflicting moves for machine {machine}")
+            elif method_id:
+                bounded(value, 0, 0)
             sid, mid = species_id[key], move_ids[move]
             learns_by_species[sid].append([mid, method_id, value])
             reverse = learns_by_move[mid]
@@ -157,7 +167,8 @@ def compile_pack(directory):
         reverse = sorted(learns_by_move[move_ids[key]].items(), key=lambda item: numbers[item[0]])
         move_rows.append([text(move["name"]), type_id.get(move_type, 255),
                           CATEGORIES.index(category), pp, power, accuracy, VALUES.index(power_kind),
-                          VALUES.index(accuracy_kind), add_range(learners, reverse)])
+                          VALUES.index(accuracy_kind), machine_by_move.get(key, 0),
+                          add_range(learners, reverse)])
 
     neighbors = defaultdict(set)
     by_species = defaultdict(list)

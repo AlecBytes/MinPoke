@@ -238,8 +238,18 @@ def run(core, rom, output):
     check("Defense", "07-type-chart")
     press("B", "Down", "A")
     query("SHADOW BALL")
+    check("TM30")
     press("A")
     check("Physical", "08-move-details")
+    check("TM30")
+    press("B")
+    query("SURF")
+    check("HM03")
+    press("A")
+    check("HM03", "15-hm-number")
+    press("B")
+    query("SHADOW BALL")
+    press("A")
     press("Right", "R")
     check("Known compatible", "09-move-learners")
     press("A", "B", "B", "B", "Down", "A")
@@ -277,7 +287,7 @@ def run(core, rom, output):
     emu.frames(100)
     assert check("MinPoke") == home, "Fresh launch did not restore the same home frame"
     emu.close()
-    print(f"Repeated boot and 14 native screenshots passed: {output}")
+    print(f"Repeated boot and 15 native screenshots passed: {output}")
 
 
 def main():

@@ -76,6 +76,12 @@ struct Line
         return *this;
     }
 
+    Line& machine(int code)
+    {
+        if(code > hm_offset) { return add("HM").number(code - hm_offset, 2); }
+        return add("TM").number(code, 2);
+    }
+
     Line& dex_number(int value)
     {
         return add('#').number(value, 3).add(' ');
@@ -521,6 +527,7 @@ Row App::row(Page& p, int index)
         const Move& move = _pack.moves[output.id];
         title.add(_pack.text(move.name));
         right.add(move.type == no_type ? "Varies/?" : _pack.text(_pack.types[move.type]));
+        if(move.machine) { right.add(' ').machine(move.machine); }
         break;
     }
     case View::locations:
@@ -571,8 +578,11 @@ Row App::row(Page& p, int index)
             if(learn.method == level_up && learn.value > 1) { right.levels(learn.value, learn.value); }
             else
             {
-                right.add(methods[learn.method]);
-                if(learn.method == tm || learn.method == hm) { right.number(learn.value, 2); }
+                if(learn.method == tm || learn.method == hm)
+                {
+                    right.machine(learn.value + (learn.method == hm ? hm_offset : 0));
+                }
+                else { right.add(methods[learn.method]); }
             }
         }
         if(p.tab == 2)
@@ -905,7 +915,13 @@ void App::draw(Frame& frame)
         if(move.accuracy_kind == numeric) { frame.put(11, 13 + length(buffer), "%", body); }
         frame.put(13, 1, "PP", muted);
         frame.put(13, 13, value_label(move.pp, move.pp ? numeric : missing, buffer), body);
-        frame.put(16, 1, "Generation III type split", accent);
+        if(move.machine)
+        {
+            frame.put(15, 1, "Machine", muted);
+            Line(buffer, sizeof(buffer)).machine(move.machine);
+            frame.put(15, 13, buffer, accent);
+        }
+        frame.put(17, 1, "Generation III type split", accent);
         return;
     }
     collect(p);

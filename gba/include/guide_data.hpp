@@ -8,6 +8,7 @@ using Id = std::uint16_t;
 using Text = std::uint16_t;
 inline constexpr Id none = 65535;
 inline constexpr std::uint8_t no_type = 255;
+inline constexpr int hm_offset = 100;
 
 struct Range { Id first, count; };
 
@@ -32,6 +33,7 @@ struct Move
 {
     Text name;
     std::uint8_t type, category, pp, power, accuracy, power_kind, accuracy_kind;
+    std::uint8_t machine;  // Zero if unknown, TM number, or HM number plus hm_offset.
     Range learners;
 };
 struct Learn { Id move; std::uint8_t method, value; };

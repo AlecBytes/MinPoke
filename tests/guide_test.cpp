@@ -101,6 +101,20 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(combined_multiplier(pack, type("Grass"), type("Steel"), type("Flying")) == 1);
     assert(move("Bite").category == special);
     assert(move("Shadow Ball").category == physical);
+    assert(move("Shadow Ball").machine == 30);
+    assert(move("Toxic").machine == 6);
+    assert(move("Surf").machine == hm_offset + 3);
+    assert(!move("Growl").machine);
+    bool filled[hm_offset + 9] = {};
+    for(int i = 0; i < pack.moves.size; ++i)
+    {
+        const int machine = pack.moves[i].machine;
+        if(!machine) { continue; }
+        assert(machine < hm_offset + 9 && !filled[machine]);
+        filled[machine] = true;
+    }
+    for(int i = 1; i <= 50; ++i) { assert(filled[i]); }
+    for(int i = 1; i <= 8; ++i) { assert(filled[hm_offset + i]); }
     assert(move("Growl").category == status);
     assert(move("Swift").accuracy_kind == never_miss && move("Swift").power == 60);
     assert(move("Seismic Toss").power_kind == fixed_damage);
@@ -168,6 +182,12 @@ bool learns(Id sid, const Move& target, int method, int value)
     shown(app, "Defense");
     keys(app, {B::b, B::down, B::a});
     shown(app, "Absorb");
+    keys(app, {B::down, B::down, B::down});
+    shown(app, "TM40");
+    keys(app, {B::a});
+    shown(app, "Machine");
+    shown(app, "TM40");
+    keys(app, {B::b, B::up, B::up, B::up});
     keys(app, {B::a, B::right, B::down, B::a});
     assert(app.current().view == View::pokemon);
     keys(app, {B::b, B::b, B::b, B::down, B::a, B::a, B::a, B::a});
