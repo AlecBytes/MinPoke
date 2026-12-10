@@ -2,8 +2,6 @@ name: GBA feedback build
 on:
   pull_request:
   workflow_dispatch:
-  push:
-    branches: [issue-16-gba-firered]
 permissions:
   contents: read
 concurrency:

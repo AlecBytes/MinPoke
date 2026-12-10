@@ -195,6 +195,7 @@ def run(core, rom, output):
 
     emu.frames(100)
     home = check("MinPoke", "01-home")
+    check("Pok" + chr(233) + "dex")
     press("A", "L", "R", "R")
     check("#023 Ekans")
     press("Select", "Down", "A")

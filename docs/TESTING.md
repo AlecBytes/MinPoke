@@ -21,3 +21,10 @@ The inspected MinUI card had `Roms/03) Game Boy Advance (GBA)` and a gpSP launch
 After generating headers, run `python3 scripts/test_guide.py` using a C++20 host compiler. The GBA workflow checks the ROM header and link sections and packages the raw ROM, checksum, map, source links, notices and this guide.
 
 Run `python3 tests/mgba_smoke.py --core <mGBA libretro core> --rom gba/MinPoke.gba --output dist/screenshots` for native 240×160 capture and button navigation. [Historical PAK results](https://github.com/AlecBytes/MinPoke/blob/0853dbbce5c287a67c085734e60840039c9b2039/docs/TESTING.md)
+
+## Verified feedback build
+
+- The clean Linux x64 cross-build used Butano 21.10.1 and devkitARM GCC 16.1.0. ROM header `MINPOKE` / `MNPK` and checksum passed. Size **300,248 bytes**, SHA-256 `107d0176f55b81c13dc117bbae1fc0c1ba014146154f7358dccf2ab15570a8e1`.
+- The ELF allocates 30,772 bytes in EWRAM and 10,836 bytes in IWRAM. Render assets use 27,136 bytes of background VRAM and 32 bytes of palette RAM. The ELF section report and link map are in the download. Stack high-water usage was not instrumented.
+- The host tests passed on Windows with GCC 13.2.0 and in Linux CI. They covered navigation, the alternate Clockwork type matrix, absent schema 1 data and rejection of malformed tables. Independent audits checked 386 stat lines and ordered learnsets, 354 move records, 184 evolution links, 289 type pairs, 315 wild tables and nine trade pairs. Base and supplemental data reproduced byte-for-byte.
+- Desktop mGBA libretro `0.11-212-7a12d6d` passed repeated boot, all four guide routes, cross-links, prefix and exact-number searches, the type filter, button paging and held scrolling, a long location name, and both missing-location states. Every observed transition appeared two emulated frames after a button press. [Native screenshot gallery](SCREENSHOTS.md)
