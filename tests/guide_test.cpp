@@ -222,6 +222,41 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(app.current().view == View::area);
 }
 
+#if TEST_FIXTURE == 3
+void test_switching()
+{
+    App app(compiled::packs, compiled::default_game);
+    assert(compiled::packs.size == 2);
+    shown(app, "FireRed field guide");
+    keys(app, {B::a, B::left, B::right, B::start, B::a, B::b, B::select, B::down, B::a});
+    assert(app.current().scope == 1 && app.current().alphabetical);
+    assert(app.current().query[0] && app.current().type == 0);
+    keys(app, {B::b, B::r, B::a});
+    assert(app.current().view == View::games && app.current().selection == compiled::default_game);
+    shown(app, "Gen 3");
+    shown(app, "Clockwork");
+    const auto picker = screen(app);
+    keys(app, {B::b, B::a});
+    assert(screen(app) == picker);
+
+    keys(app, {B::up, B::a});
+    assert(app.depth() == 0 && app.current().selection == 0);
+    shown(app, "Clockwork field guide");
+    keys(app, {B::a, B::a, B::right, B::right});
+    assert(app.current().view == View::pokemon);
+    shown(app, "Air Spring");
+    keys(app, {B::a});
+    assert(app.current().id == 1);
+    shown(app, "Align three gears");
+    keys(app, {B::b, B::b, B::r, B::a, B::down, B::a});
+    shown(app, "FireRed field guide");
+    keys(app, {B::a});
+    assert(app.current().scope == 0 && !app.current().alphabetical);
+    assert(!app.current().query[0] && app.current().type == -1);
+    shown(app, "Bulbasaur");
+}
+#endif
+
 [[maybe_unused]] void test_fixture()
 {
     assert(pack.species.size > 0);
@@ -247,7 +282,9 @@ bool learns(Id sid, const Move& target, int method, int value)
 
 int main()
 {
-#if TEST_FIXTURE
+#if TEST_FIXTURE == 3
+    test_switching();
+#elif TEST_FIXTURE
     test_fixture();
 #else
     test_data();

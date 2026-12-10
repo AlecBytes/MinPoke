@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from verify_firered_details import identifier
+from gen3_encounters import encounter_signature, reference_wild
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD_NAMES = {
@@ -204,35 +205,6 @@ def learn_methods(rows, species, moves, reference):
     return result
 
 
-def encounter_signature(entries):
-    return tuple(sorted((species, low, high, chance) for (species, low, high), chance in entries.items()))
-
-
-def independent_wild(reference):
-    group, = read_json(reference / "src/data/wild_encounters.json")["wild_encounter_groups"]
-    methods = {"land_mons": "walk", "water_mons": "surf", "rock_smash_mons": "rock-smash"}
-    fields = {field["type"]: field for field in group["fields"]}
-    result = defaultdict(set)
-    for entry in group["encounters"]:
-        if entry["base_label"].endswith("_LeafGreen"):
-            continue
-        for field_id, field in fields.items():
-            if field_id not in entry:
-                continue
-            slots = entry[field_id]["mons"]
-            groups = field.get("groups")
-            if groups is None:
-                groups = {methods[field_id]: list(range(len(slots)))}
-            for method, indexes in groups.items():
-                values = Counter()
-                for i in indexes:
-                    row = slots[i]
-                    values[(identifier(row["species"][8:]), row["min_level"],
-                            row["max_level"])] += field["encounter_rates"][i]
-                result[method.replace("_", "-")].add(encounter_signature(values))
-    return result
-
-
 def independent_trades(reference):
     script = (reference / "src/data/ingame_trades.h").read_text(encoding="utf-8")
     script = re.sub(r"#elif defined\(LEAFGREEN\)[\s\S]*?#endif", "", script)
@@ -257,7 +229,8 @@ def encounter_areas(rows, species, reference):
     version, = (row["id"] for row in rows("versions") if row["identifier"] == "firered")
     encounters = defaultdict(lambda: defaultdict(Counter))
     acquisitions = defaultdict(lambda: defaultdict(list))
-    independent = independent_wild(reference)
+    independent = {method: set(tables.values()) for method, tables in
+                   reference_wild(reference / "src/data/wild_encounters.json", "FireRed").items()}
     trades = independent_trades(reference)
     reported_trades = set()
     for row in rows("encounters"):

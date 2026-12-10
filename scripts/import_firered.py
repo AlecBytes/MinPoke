@@ -21,24 +21,25 @@ def write_json(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
 
 
+def dex_entries(rows, name, count):
+    dex_id, = (row["id"] for row in rows("pokedexes") if row["identifier"] == name)
+    entries = sorted(
+        (int(row["pokedex_number"]), row["species_id"])
+        for row in rows("pokemon_dex_numbers")
+        if row["pokedex_id"] == dex_id and 1 <= int(row["pokedex_number"]) <= count
+    )
+    if [i for i, _ in entries] != list(range(1, count + 1)) or len({s for _, s in entries}) != count:
+        raise ValueError(f"Unexpected {name} membership")
+    return entries
+
+
 def generate(source, output):
     def rows(table):
         with (source / f"{table}.csv").open(encoding="utf-8", newline="") as stream:
             return list(csv.DictReader(stream))
 
     language = next(row["id"] for row in rows("languages") if row["identifier"] == "en")
-    dex_ids = {row["identifier"]: row["id"] for row in rows("pokedexes")}
-    by_dex = {}
-    for name, count in [("kanto", 151), ("national", 386)]:
-        entries = [
-            (int(row["pokedex_number"]), row["species_id"])
-            for row in rows("pokemon_dex_numbers")
-            if row["pokedex_id"] == dex_ids[name] and 1 <= int(row["pokedex_number"]) <= count
-        ]
-        entries.sort()
-        if [i for i, _ in entries] != list(range(1, count + 1)) or len({s for _, s in entries}) != count:
-            raise ValueError(f"Unexpected {name} membership")
-        by_dex[name] = entries
+    by_dex = {name: dex_entries(rows, name, count) for name, count in [("kanto", 151), ("national", 386)]}
 
     ids = {r["id"]: r["identifier"] for r in rows("pokemon_species")}
     names = {r["pokemon_species_id"]: r["name"] for r in rows("pokemon_species_names")
@@ -91,7 +92,7 @@ def generate(source, output):
     types_used.update(key for key, value in type_ids.items() if value in used_by_moves)
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "manifest.json", {
-        "schema_version": 2, "id": "firered", "name": "Pokémon FireRed",
+        "schema_version": 2, "id": "firered", "label": "FireRed", "generation": 3, "move_split": "type", "name": "Pokémon FireRed",
         "game_version": "Original English FireRed (Generation III; FireRed/LeafGreen version group)",
         "language": "en", "data_revision": "2", "sections": ["pokedex", "details"],
         "provenance": f"PokéAPI CSV {REVISION}; checked against original FireRed; see POKEAPI-LICENSE.md",

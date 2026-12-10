@@ -49,10 +49,20 @@ struct Encounter
     Text condition;
     std::uint8_t low, high, chance;
 };
+enum class StatLayout : std::uint8_t { split_special, single_special };
+enum class MoveSplit : std::uint8_t { unspecified, by_type, by_move };
+struct Game
+{
+    Text id, label, version, language, revision;
+    std::uint8_t generation;
+    StatLayout stats;
+    MoveSplit move_split;
+};
+
 struct Pack
 {
     const char* strings;
-    Text name;
+    Game game;
     Table<Species> species;
     Table<Move> moves;
     Table<Learn> learns;

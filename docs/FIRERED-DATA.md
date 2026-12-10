@@ -46,3 +46,17 @@ To regenerate, save the additional files named in `scripts/firered-guide-inputs.
 python3 scripts/import_firered_guide.py --source .work/pokeapi --extra .work/pokeapi-gba --reference .work/firered-upstream
 python3 scripts/compile_guide.py
 ```
+
+## Generation III expansion audit
+
+`scripts/audit_gen3.py` checks pinned PokéAPI inputs and independent references. All 202 Hoenn Dex slots agree with the Ruby/Sapphire and Emerald tables. The wild audit compares the species, level bounds and slot weights of each CSV area and method with reference fingerprints for the selected edition. Equal fingerprints can occur at multiple locations, so map identity and access conditions require separate checks.
+
+| Edition | CSV tables with matching fingerprints | CSV tables with unmatched fingerprints | Reference map and method tables |
+| --- | ---: | ---: | ---: |
+| FireRed | 315 | 0 | 327 |
+| LeafGreen | 315 | 0 | 327 |
+| Ruby | 258 | 1 | 283 |
+| Sapphire | 258 | 1 | 283 |
+| Emerald | 270 | 1 | 315 |
+
+Mirage Island (CSV area 1223) has an unmatched land table in all three Hoenn versions. The audit counts use the references' map tables, so Emerald's separately defined Battle Pyramid and Battle Pike encounter groups are outside these counts. Edition-specific acquisitions, availability and access still need separate data and checks. [Pinned reference files](../scripts/gen3-reference.json)

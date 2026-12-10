@@ -15,7 +15,7 @@ python3 scripts/compile_guide.py
 make -C gba -j2
 ```
 
-The ROM is `gba/MinPoke.gba`. [Architecture](docs/ARCHITECTURE.md) · [References and notices](docs/REFERENCES.md)
+The ROM is `gba/MinPoke.gba`. Pass `--pack PATH` to build a specific pack or repeat it to compile several packs into one ROM. The first path sets the initial game. [Architecture](docs/ARCHITECTURE.md) · [References and notices](docs/REFERENCES.md)
 
 The base data and Python importer carry forward PR #15 at `0853dbbce5c287a67c085734e60840039c9b2039`. The Rust, SDL and MinUI PAK files are legacy. [Historical build notes](docs/MINUI-DEVELOPMENT.md)
 

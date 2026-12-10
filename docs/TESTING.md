@@ -28,3 +28,17 @@ Run `python3 tests/mgba_smoke.py --core <mGBA libretro core> --rom gba/MinPoke.g
 - The ELF allocates 30,772 bytes in EWRAM and 10,836 bytes in IWRAM. Render assets use 27,136 bytes of background VRAM and 32 bytes of palette RAM. The ELF section report and link map are in the download. Stack high-water usage was not instrumented.
 - The host tests passed on Windows with GCC 13.2.0 and in Linux CI. They covered navigation, the alternate Clockwork type matrix, absent schema 1 data and rejection of malformed tables. Independent audits checked 386 stat lines and ordered learnsets, 354 move records, 184 evolution links, 289 type pairs, 315 wild tables and nine trade pairs. Base and supplemental data reproduced byte-for-byte.
 - Desktop mGBA libretro `0.11-212-7a12d6d` passed repeated boot, all four guide routes, cross-links, prefix and exact-number searches, the type filter, button paging and held scrolling, a long location name, and both missing-location states. Every observed transition appeared two emulated frames after a button press. [Native screenshot gallery](SCREENSHOTS.md)
+
+## Multi-game development checks
+
+Run `python scripts/test_guide.py` to test FireRed and the legacy synthetic pack. The registry test boots FireRed, changes a dex scope, sort, query and filter, cancels the selector, opens the alternate pack, follows an evolution link, then switches back to a fresh FireRed dex. It also checks duplicate game IDs and byte-identical registry generation.
+
+Run the initial cross-edition catalog and encounter audit with the existing pinned FireRed CSV directories and the three reference checkouts listed in the data notes.
+
+```sh
+python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --pokefirered .work/firered-upstream --pokeruby .work/pokeruby --pokeemerald .work/pokeemerald
+```
+
+The integrated five-game ROM, desktop mGBA session, footprint measurements and combined handheld feedback remain pending. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+
+Issue #13 development starts from PR #19 at `2660a74` to exercise TM/HM numbering and sort alongside pack selection. When PR #18 lands, reconcile its empty-result controls and held-button behavior in `guide.cpp` and `main.cpp`, then run its release candidate packaging and mGBA checks against the integrated branch. [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18) [Machine numbering](https://github.com/AlecBytes/MinPoke/pull/19)

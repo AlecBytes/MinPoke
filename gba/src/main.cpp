@@ -57,7 +57,7 @@ constexpr bn::bg_palette_item colors(palette, bn::bpp_mode::BPP_4);
 alignas(4) bn::regular_bg_map_cell cells[map_side * map_side];
 const bn::regular_bg_map_item map(cells[0], bn::size(map_side, map_side));
 const bn::regular_bg_item background_item(tiles, colors, map);
-guide::App app(guide::compiled::pack);
+guide::App app(guide::compiled::packs, guide::compiled::default_game);
 guide::Frame frame;
 
 void render(bn::regular_bg_map_ptr& map_ptr)
