@@ -31,7 +31,7 @@ Run `python3 tests/mgba_smoke.py --core <mGBA libretro core> --rom gba/MinPoke.g
 
 ## Multi-game development checks
 
-Run `python scripts/test_guide.py` to test FireRed and the legacy synthetic pack. The registry test boots FireRed, changes a dex scope, sort, query and filter, cancels the selector, opens the alternate pack, follows an evolution link, then switches back to a fresh FireRed dex. It also checks duplicate game IDs and byte-identical registry generation.
+Run `python scripts/test_guide.py` to test all five editions and the legacy synthetic pack. The host tests switch through the five real editions, follow a learnset link in each and check dex membership, editions' Deoxys formes, version exclusives and machine counts. The synthetic registry test checks selector cancellation, filter and query resets with different pack-local IDs, duplicate game ID rejection and deterministic generation.
 
 Run the initial cross-edition catalog and encounter audit with the existing pinned FireRed CSV directories and the three reference checkouts listed in the data notes.
 
@@ -39,6 +39,8 @@ Run the initial cross-edition catalog and encounter audit with the existing pinn
 python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --pokefirered .work/firered-upstream --pokeruby .work/pokeruby --pokeemerald .work/pokeemerald
 ```
 
-The integrated five-game ROM, desktop mGBA session, footprint measurements and combined handheld feedback remain pending. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+Add `--multi-game` to the desktop mGBA command for the default five-game ROM. The check traverses the selector, regional dexes and Deoxys entries before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+
+For combined handheld feedback, boot the same ROM on each of the three models, open **Switch Game**, and visit a Kanto and a Hoenn edition. Look up a species and follow its learnset and encounter links. Switch back to FireRed and confirm that its default view returns. Hardware results are pending owner testing.
 
 Issue #13 development starts from PR #19 at `2660a74` to exercise TM/HM numbering and sort alongside pack selection. When PR #18 lands, reconcile its empty-result controls and held-button behavior in `guide.cpp` and `main.cpp`, then run its release candidate packaging and mGBA checks against the integrated branch. [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18) [Machine numbering](https://github.com/AlecBytes/MinPoke/pull/19)

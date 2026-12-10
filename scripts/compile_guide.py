@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PACKS = [ROOT / "data" / name for name in ("firered", "leafgreen", "ruby", "sapphire", "emerald")]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
 HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
@@ -371,7 +372,7 @@ def main():
     parser.add_argument("--pack", type=Path, action="append", help="Pack directory. Repeat to build a registry.")
     parser.add_argument("--output", type=Path, default=ROOT / "gba/generated")
     args = parser.parse_args()
-    write_registry(args.pack or [ROOT / "data/firered"], args.output / "compiled_pack.hpp")
+    write_registry(args.pack or DEFAULT_PACKS, args.output / "compiled_pack.hpp")
     write_font(args.output / "font.hpp")
 
 

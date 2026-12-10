@@ -222,6 +222,53 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(app.current().view == View::area);
 }
 
+#if TEST_FIXTURE == 4
+void test_generation_three()
+{
+    constexpr const char* names[] = {"FireRed", "LeafGreen", "Ruby", "Sapphire", "Emerald"};
+    constexpr const char* forms[] = {"Attack Forme", "Defense Forme", "Normal Forme", "Normal Forme", "Speed Forme"};
+    constexpr int speeds[] = {150, 90, 150, 150, 180};
+    assert(compiled::packs.size == 5 && compiled::default_game == 0);
+    App app(compiled::packs, compiled::default_game);
+    for(int game = 0; game < compiled::packs.size; ++game)
+    {
+        const Pack& edition = *compiled::packs[game];
+        assert(edition.game.generation == 3);
+        assert(std::strcmp(edition.text(edition.game.label), names[game]) == 0);
+        assert(edition.species.size == 386 && edition.moves.size == 354);
+        assert(edition.tm_moves.size == 50 && edition.hm_moves.size == 8);
+        assert(edition.dexes[0].entries.count == (game < 2 ? 151 : 202));
+        assert(edition.dexes[1].entries.count == 386);
+        Id treecko = species("Treecko");
+        Id deoxys = species("Deoxys");
+        assert(edition.numbers[deoxys] == 386);
+        assert(std::strcmp(edition.text(edition.species[deoxys].form), forms[game]) == 0);
+        assert(edition.species[deoxys].stats[5] == speeds[game]);
+        assert(edition.species[deoxys].encounters.count == (game == 2 || game == 3 ? 0 : 1));
+        assert((edition.species[species("Ekans")].encounters.count > 0) == (game == 0));
+        assert((edition.species[species("Zangoose")].encounters.count > 0) == (game == 2));
+        assert((edition.species[species("Seviper")].encounters.count > 0) == (game >= 3));
+        if(game >= 2)
+        {
+            const DexEntry& first = edition.dex_entries[edition.dexes[0].entries.first];
+            assert(first.number == 1 && first.species == treecko);
+        }
+
+        shown(app, names[game]);
+        keys(app, {B::a, B::a});
+        shown(app, game < 2 ? "Bulbasaur" : "Treecko");
+        keys(app, {B::right, B::a});
+        assert(app.current().view == View::move);
+        keys(app, {B::b, B::b, B::b, B::r, B::a});
+        assert(app.current().view == View::games && app.current().selection == game);
+        keys(app, game == 4 ? std::initializer_list<Button>{B::l, B::a}
+                            : std::initializer_list<Button>{B::down, B::a});
+        assert(app.depth() == 0 && app.current().selection == 0);
+    }
+    shown(app, "FireRed field guide");
+}
+#endif
+
 #if TEST_FIXTURE == 3
 void test_switching()
 {
@@ -282,7 +329,9 @@ void test_switching()
 
 int main()
 {
-#if TEST_FIXTURE == 3
+#if TEST_FIXTURE == 4
+    test_generation_three();
+#elif TEST_FIXTURE == 3
     test_switching();
 #elif TEST_FIXTURE
     test_fixture();
