@@ -57,6 +57,8 @@ def verify_candidate(output, revision, rom_hash):
             raise ValueError("Candidate archive CRC failure")
         if hashlib.sha256(archive.read("MinPoke.gba")).hexdigest() != rom_hash:
             raise ValueError("Candidate ROM checksum mismatch")
+        if archive.read("SHA256SUMS").decode().split()[0] != rom_hash:
+            raise ValueError("Bundled ROM checksum file differs from the linked ROM")
         build = archive.read("BUILD.txt").decode()
         if f"MinPoke revision {revision}\n" not in build:
             raise ValueError("Candidate revision differs from linked build revision")

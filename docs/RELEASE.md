@@ -10,7 +10,7 @@ If the launcher cannot find the ROM, check the folder tag or GBA shelf and extra
 
 ## Verify and publish
 
-The [GBA workflow](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) builds and checks the candidate on the PR. The candidate version in `CANDIDATE.txt` identifies the source revision. `MinPoke-candidate.zip.sha256` verifies the ZIP and `SHA256SUMS` inside it verifies the ROM. The package contains exact linked section sizes, source, licenses, and install instructions. The bundled screenshots are labeled by build in the testing notes.
+The [GBA workflow](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) builds and checks the candidate on the PR. The candidate version in `CANDIDATE.txt` identifies the source revision. `MinPoke-candidate.zip.sha256` verifies the ZIP and `SHA256SUMS` inside it verifies the ROM. The package contains exact linked section sizes, source, licenses, and install instructions. See the [candidate regression results](RELEASE-TESTS.md) and [native screenshots](RELEASE-SCREENSHOTS.md).
 
 `SOURCE.tar.gz` contains MinPoke and the pinned Butano engine source in separate directories. From the extracted `minpoke` directory, use the pinned devkitARM environment documented in [README](../README.md), run `python3 scripts/compile_guide.py`, then run `make -C gba LIBBUTANO="$PWD/../butano/butano" -j2`. The original Python importers and the FireRed data used for the build are included.
 
