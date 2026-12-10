@@ -41,6 +41,10 @@ python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --
 
 Add `--multi-game` to the desktop mGBA command for the default five-game ROM. The check traverses the selector, regional dexes and Deoxys entries before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
 
+The clean ARM build at `fe7dd7229633fef7535bbb4bb024f3f88a977795` passed the ROM header and cartridge checks with devkitARM 16.1.0. The linked ROM is 1,001,480 bytes. The ELF reports 30,772 allocated EWRAM bytes and 11,040 allocated IWRAM bytes, excluding live stack peaks and unused heap capacity. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. The downloaded ROM SHA-256 is `ad1afcb27c9d47a9fe8d8a07460441bd65831bbb79e575924b333c7deb3fb79b`. [CI run](https://github.com/AlecBytes/MinPoke/actions/runs/48669222034)
+
+Desktop mGBA libretro `0.11-212-7a12d6d` passed the FireRed smoke suite, then switched through LeafGreen, Ruby, Sapphire and Emerald before restoring a fresh FireRed home screen. It produced 23 native screenshots. [Edition screenshots](SCREENSHOTS.md#generation-iii-edition-selection)
+
 For combined handheld feedback, boot the same ROM on each of the three models, open **Switch Game**, and visit a Kanto and a Hoenn edition. Look up a species and follow its learnset and encounter links. Switch back to FireRed and confirm that its default view returns. Hardware results are pending owner testing.
 
 Issue #13 development starts from PR #19 at `2660a74` to exercise TM/HM numbering and sort alongside pack selection. When PR #18 lands, reconcile its empty-result controls and held-button behavior in `guide.cpp` and `main.cpp`, then run its release candidate packaging and mGBA checks against the integrated branch. [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18) [Machine numbering](https://github.com/AlecBytes/MinPoke/pull/19)
