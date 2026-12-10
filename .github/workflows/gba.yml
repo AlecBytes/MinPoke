@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checkout
+        run: git -c safe.directory="$PWD" diff --exit-code HEAD
       - name: Host checks
         run: python3 scripts/test_guide.py
       - name: Get pinned Butano
@@ -30,8 +32,15 @@ jobs:
           make -C gba -j2
           revision="$(git -c safe.directory="$PWD" rev-parse HEAD)"
           python3 scripts/package_gba.py --revision "$revision" --butano .work/butano --out dist/feedback
+          python3 scripts/package_candidate.py --revision "$revision" --butano .work/butano --package dist/feedback --output dist/MinPoke-candidate.zip
+          cp gba/MinPoke.gba .work/MinPoke-first.gba
+          make -C gba clean
+          make -C gba -j2
+          cmp .work/MinPoke-first.gba gba/MinPoke.gba
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: MinPoke-gba
-          path: dist/feedback/
+          path: |
+            dist/MinPoke-candidate.zip
+            dist/MinPoke-candidate.zip.sha256
           if-no-files-found: error

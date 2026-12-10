@@ -115,6 +115,22 @@ class Emulator:
             rgb.extend((red, green, blue))
         return bytes(rgb)
 
+    def save_state(self):
+        self.dll.retro_serialize_size.restype = c.c_size_t
+        size = self.dll.retro_serialize_size()
+        assert 0 < size < 16 * 1024 * 1024, f"Unexpected mGBA state size: {size}"
+        state = c.create_string_buffer(size)
+        self.dll.retro_serialize.argtypes = [c.c_void_p, c.c_size_t]
+        self.dll.retro_serialize.restype = c.c_bool
+        assert self.dll.retro_serialize(state, size), "mGBA could not serialize state"
+        return state
+
+    def restore_state(self, state):
+        self.dll.retro_unserialize.argtypes = [c.c_void_p, c.c_size_t]
+        self.dll.retro_unserialize.restype = c.c_bool
+        assert self.dll.retro_unserialize(state, c.sizeof(state)), "mGBA could not restore state"
+        self.frames(4)
+
     def close(self):
         self.dll.retro_unload_game()
         self.dll.retro_deinit()
@@ -204,9 +220,14 @@ def run(core, rom, output):
     query("386", "02-controller-search")
     check("#386 Deoxys")
     press("A")
-    check("Attack Forme", "03-pokedex-stats")
+    deoxys = check("Attack Forme", "03-pokedex-stats")
+    state = emu.save_state()
     press("B")
-    check("#386 Deoxys")
+    check("Find: 386")
+    emu.restore_state(state)
+    assert check("Attack Forme") == deoxys
+    press("B")
+    check("Find: 386")
     query("NIDORAN♀")
     check("#029 Nidoran♀")
     query("CHARIZARD")
@@ -277,7 +298,7 @@ def run(core, rom, output):
     emu.frames(100)
     assert check("MinPoke") == home, "Fresh launch did not restore the same home frame"
     emu.close()
-    print(f"Repeated boot and 14 native screenshots passed: {output}")
+    print(f"Repeated boot, save-state restore and 14 native screenshots passed: {output}")
 
 
 def main():

@@ -2,7 +2,7 @@
 
 MinPoke is an offline Game Boy Advance homebrew reference for original English Pokémon FireRed. It provides a searchable Kanto and National Pokédex, Generation III Type Matchups, a Moves catalog and a Locations guide in one `MinPoke.gba`.
 
-Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md) and [data coverage](docs/FIRERED-DATA.md).
+Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md), [release candidate instructions](docs/RELEASE.md) and [data coverage](docs/FIRERED-DATA.md).
 
 ## Build
 
