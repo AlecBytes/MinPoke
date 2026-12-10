@@ -1,4 +1,5 @@
-use serde::Deserialize;
+use serde::de::{Error, MapAccess, Visitor};
+use serde::{Deserialize, Deserializer};
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Read;
@@ -56,6 +57,244 @@ pub struct Pack {
     pub types: HashMap<String, String>,
     pub species: HashMap<String, Species>,
     pub dexes: Vec<Dex>,
+    pub details: Details,
+}
+
+pub const STAT_LABELS: [&str; 6] = [
+    "HP",
+    "Attack",
+    "Defense",
+    "Sp. Attack",
+    "Sp. Defense",
+    "Speed",
+];
+
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Details {
+    #[serde(default, deserialize_with = "unique_records")]
+    pub species: Option<HashMap<String, SpeciesDetails>>,
+    #[serde(default, deserialize_with = "unique_records")]
+    pub moves: Option<HashMap<String, Move>>,
+    pub evolutions: Option<Vec<Evolution>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpeciesDetails {
+    pub form: Option<String>,
+    pub stats: Option<[u16; 6]>,
+    pub level_up: Option<Vec<LearnedMove>>,
+    pub level_up_unavailable: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LearnedMove {
+    pub level: u8,
+    pub move_id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Move {
+    pub name: String,
+    pub type_id: Option<String>,
+    pub power: Option<u16>,
+    pub accuracy: Option<u8>,
+    pub pp: Option<u8>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Evolution {
+    pub from: String,
+    pub to: String,
+    pub condition: Condition,
+    pub availability: Availability,
+}
+
+#[derive(Deserialize, Eq, Hash, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Condition {
+    Level { level: u8, extra: Option<String> },
+    Item { item: String },
+    Trade { held_item: Option<String> },
+    Friendship { minimum: u8, extra: Option<String> },
+    Beauty { minimum: u8 },
+    Other { label: String },
+    Unknown,
+}
+
+impl Condition {
+    fn valid(&self) -> bool {
+        match self {
+            Self::Level { level, extra } => (1..=100).contains(level) && optional_text(extra),
+            Self::Friendship { minimum, extra } => *minimum > 0 && optional_text(extra),
+            Self::Item { item } => valid_text(item),
+            Self::Trade { held_item } => optional_text(held_item),
+            Self::Beauty { minimum } => *minimum > 0,
+            Self::Other { label } => valid_text(label),
+            Self::Unknown => true,
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Self::Level { level, extra } => match extra {
+                Some(extra) => format!("Lv {level} / {extra}"),
+                None => format!("Level {level}"),
+            },
+            Self::Friendship { minimum, extra } => match extra {
+                Some(extra) => format!("Level up, friendship {minimum}+, {extra}"),
+                None => format!("Level up, friendship {minimum}+"),
+            },
+            Self::Item { item } => format!("Use {item}"),
+            Self::Trade { held_item } => match held_item {
+                Some(item) => format!("Trade holding {item}"),
+                None => "Trade".into(),
+            },
+            Self::Beauty { minimum } => format!("Level up, Beauty {minimum}+"),
+            Self::Other { label } => label.clone(),
+            Self::Unknown => "Method unknown".into(),
+        }
+    }
+}
+
+#[derive(Deserialize, Eq, Hash, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Availability {
+    Available,
+    Restricted { reason: String },
+    Unavailable { reason: String },
+    Unknown,
+}
+
+impl Availability {
+    pub fn label(&self) -> Option<String> {
+        match self {
+            Self::Available => None,
+            Self::Restricted { reason } => Some(reason.clone()),
+            Self::Unavailable { reason } => Some(format!("Unavailable: {reason}")),
+            Self::Unknown => Some("Availability unknown".into()),
+        }
+    }
+}
+
+fn optional_text(value: &Option<String>) -> bool {
+    value.as_deref().is_none_or(valid_text)
+}
+
+fn unique_records<'de, D, T>(deserializer: D) -> Result<Option<HashMap<String, T>>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    struct Records<T>(std::marker::PhantomData<T>);
+
+    impl<'de, T: Deserialize<'de>> Visitor<'de> for Records<T> {
+        type Value = Option<HashMap<String, T>>;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("records with unique IDs")
+        }
+
+        fn visit_unit<E: Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
+            let mut records = HashMap::new();
+            while let Some((id, item)) = map.next_entry::<String, T>()? {
+                if records.contains_key(&id) {
+                    return Err(M::Error::custom(format!("Duplicate record ID {id:?}")));
+                }
+                records.insert(id, item);
+            }
+            Ok(Some(records))
+        }
+    }
+
+    deserializer.deserialize_any(Records(std::marker::PhantomData))
+}
+
+impl Details {
+    pub fn species(&self, id: &str) -> Option<&SpeciesDetails> {
+        self.species.as_ref()?.get(id)
+    }
+
+    fn validate(
+        &self,
+        species: &HashMap<String, Species>,
+        types: &HashMap<String, String>,
+    ) -> Result<(), String> {
+        if let Some(moves) = &self.moves {
+            for (id, item) in moves {
+                if !valid_id(id)
+                    || !valid_text(&item.name)
+                    || item
+                        .type_id
+                        .as_ref()
+                        .is_some_and(|id| !types.contains_key(id))
+                    || item.power == Some(0)
+                    || item.pp == Some(0)
+                    || item
+                        .accuracy
+                        .is_some_and(|value| !(1..=100).contains(&value))
+                {
+                    return Err(format!("Invalid move {id:?}"));
+                }
+            }
+        }
+        if let Some(records) = &self.species {
+            for (id, record) in records {
+                if !species.contains_key(id)
+                    || !optional_text(&record.form)
+                    || record.stats.is_some_and(|stats| stats.contains(&0))
+                    || !optional_text(&record.level_up_unavailable)
+                    || (record.level_up.is_some() && record.level_up_unavailable.is_some())
+                {
+                    return Err(format!("Invalid detail record for {id:?}"));
+                }
+                if let Some(learnset) = &record.level_up {
+                    let mut seen = HashSet::new();
+                    let mut previous = 0;
+                    for entry in learnset {
+                        if !(1..=100).contains(&entry.level)
+                            || entry.level < previous
+                            || !seen.insert((entry.level, &entry.move_id))
+                            || !self
+                                .moves
+                                .as_ref()
+                                .is_some_and(|m| m.contains_key(&entry.move_id))
+                        {
+                            return Err(format!("Invalid level-up move for {id:?}"));
+                        }
+                        previous = entry.level;
+                    }
+                }
+            }
+        }
+        if let Some(edges) = &self.evolutions {
+            let mut seen = HashSet::new();
+            for edge in edges {
+                if edge.from == edge.to
+                    || !species.contains_key(&edge.from)
+                    || !species.contains_key(&edge.to)
+                    || !edge.condition.valid()
+                    || !seen.insert((&edge.from, &edge.to, &edge.condition, &edge.availability))
+                    || match &edge.availability {
+                        Availability::Restricted { reason }
+                        | Availability::Unavailable { reason } => !valid_text(reason),
+                        _ => false,
+                    }
+                {
+                    return Err(format!("Invalid evolution {} to {}", edge.from, edge.to));
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
@@ -93,11 +332,15 @@ impl Pack {
         let dir = root.join(id);
         let manifest: Manifest = read_json(&dir.join("manifest.json"))?;
         let result = (|| {
-            if manifest.schema_version != 1 {
+            if !matches!(manifest.schema_version, 1 | 2) {
                 return Err(format!(
                     "Unsupported pack schema {}",
                     manifest.schema_version
                 ));
+            }
+            let has_details = manifest.sections.iter().any(|section| section == "details");
+            if has_details && manifest.schema_version < 2 {
+                return Err("The details section requires schema 2".into());
             }
             if manifest.id != id
                 || ![
@@ -172,11 +415,18 @@ impl Pack {
                     }
                 }
             }
+            let details: Details = if has_details {
+                read_json(&dir.join("details.json"))?
+            } else {
+                Details::default()
+            };
+            details.validate(&by_id, &types)?;
             Ok(Self {
                 manifest,
                 types,
                 species: by_id,
                 dexes,
+                details,
             })
         })();
         result.map_err(|error: String| format!("{}: {error}", dir.display()))
@@ -215,27 +465,169 @@ mod tests {
     }
 
     #[test]
+    fn firered_details_preserve_game_values_and_branch_rules() {
+        let pack = Pack::load(Path::new("data"), "firered").unwrap();
+        let moves = pack.details.moves.as_ref().unwrap();
+        let rules = pack.details.evolutions.as_ref().unwrap();
+        assert_eq!((moves.len(), rules.len()), (354, 184));
+        for id in pack.species.keys() {
+            let record = pack.details.species(id).unwrap();
+            assert!(record.stats.is_some());
+            assert!(!record.level_up.as_ref().unwrap().is_empty());
+        }
+        let bulbasaur = pack.details.species("bulbasaur").unwrap();
+        assert_eq!(bulbasaur.stats, Some([45, 49, 49, 65, 65, 45]));
+        assert_eq!(
+            bulbasaur
+                .level_up
+                .as_ref()
+                .unwrap()
+                .iter()
+                .filter(|m| m.level == 15)
+                .map(|m| m.move_id.as_str())
+                .collect::<Vec<_>>(),
+            ["poison-powder", "sleep-powder"],
+        );
+        let deoxys = pack.details.species("deoxys").unwrap();
+        assert_eq!(deoxys.form.as_deref(), Some("Attack Forme"));
+        assert_eq!(deoxys.stats, Some([50, 180, 20, 180, 20, 150]));
+        assert_eq!(deoxys.level_up.as_ref().unwrap()[4].move_id, "taunt");
+        assert_eq!(moves["tackle"].power, Some(35));
+        assert_eq!(moves["tackle"].accuracy, Some(95));
+        assert_eq!(moves["swift"].accuracy, None);
+        assert_eq!(moves["luster-purge"].power, Some(70));
+        assert_eq!(moves["spit-up"].power, None);
+
+        let edge = |from, to| {
+            rules
+                .iter()
+                .find(|edge| edge.from == from && edge.to == to)
+                .unwrap()
+        };
+        for (from, to, level) in [
+            ("bulbasaur", "ivysaur", 16),
+            ("ivysaur", "venusaur", 32),
+            ("charmander", "charmeleon", 16),
+            ("charmeleon", "charizard", 36),
+            ("squirtle", "wartortle", 16),
+            ("wartortle", "blastoise", 36),
+        ] {
+            assert_eq!(edge(from, to).condition.label(), format!("Level {level}"));
+        }
+        assert_eq!(
+            edge("pikachu", "raichu").condition.label(),
+            "Use Thunder Stone"
+        );
+        assert_eq!(edge("kadabra", "alakazam").condition.label(), "Trade");
+        assert_eq!(
+            edge("golbat", "crobat").condition.label(),
+            "Level up, friendship 220+"
+        );
+        assert_eq!(
+            edge("golbat", "crobat").availability.label().as_deref(),
+            Some("Requires National Dex")
+        );
+        assert_eq!(
+            edge("scyther", "scizor").condition.label(),
+            "Trade holding Metal Coat"
+        );
+        assert_eq!(
+            edge("scyther", "scizor").availability.label().as_deref(),
+            Some("Requires National Dex")
+        );
+        assert_eq!(rules.iter().filter(|edge| edge.from == "eevee").count(), 5);
+        for id in ["jolteon", "vaporeon", "flareon"] {
+            assert!(matches!(
+                edge("eevee", id).availability,
+                Availability::Available
+            ));
+        }
+        for id in ["espeon", "umbreon"] {
+            assert!(matches!(
+                edge("eevee", id).availability,
+                Availability::Unavailable { .. }
+            ));
+        }
+    }
+
+    #[test]
     fn reports_bad_or_missing_packs() {
         let root = std::env::temp_dir().join(format!("MinPoke pack test {}", std::process::id()));
         let dir = root.join("clockwork");
         fs::create_dir_all(&dir).unwrap();
         let manifest = dir.join("manifest.json");
         let data = dir.join("pokemon.json");
+        let details = dir.join("details.json");
         let fixture = Path::new("tests/fixtures/clockwork");
         assert!(Pack::load(&root, "../clockwork").is_err());
         assert!(Pack::load(&root, "missing").is_err());
         let original = fs::read_to_string(fixture.join("manifest.json")).unwrap();
         fs::write(
             &manifest,
-            original.replace("\"schema_version\":1", "\"schema_version\":9"),
+            original.replace("\"schema_version\":2", "\"schema_version\":9"),
         )
         .unwrap();
         assert!(Pack::load(&root, "clockwork")
             .err()
             .unwrap()
             .contains("Unsupported"));
-        fs::write(&manifest, original).unwrap();
         let source = fs::read_to_string(fixture.join("pokemon.json")).unwrap();
+        fs::write(&data, &source).unwrap();
+        let legacy = original
+            .replace("\"schema_version\":2", "\"schema_version\":1")
+            .replace(",\"details\"", "");
+        fs::write(&manifest, legacy).unwrap();
+        let old = Pack::load(&root, "clockwork").unwrap();
+        assert!(
+            old.details.species.is_none()
+                && old.details.moves.is_none()
+                && old.details.evolutions.is_none()
+        );
+
+        fs::write(&manifest, &original).unwrap();
+        assert!(Pack::load(&root, "clockwork")
+            .err()
+            .unwrap()
+            .contains("details.json"));
+        let supplemental = fs::read_to_string(fixture.join("details.json")).unwrap();
+        for (bad, expected) in [
+            (
+                supplemental.replace("\"move_id\": \"spin\"", "\"move_id\": \"unknown\""),
+                "level-up move",
+            ),
+            (
+                supplemental.replace("\"type_id\": \"copper\"", "\"type_id\": \"unknown\""),
+                "Invalid move",
+            ),
+            (
+                supplemental.replace("\"to\": \"spring-02\"", "\"to\": \"absent\""),
+                "Invalid evolution",
+            ),
+            (
+                supplemental.replace("\"kind\": \"other\"", "\"kind\": \"level\""),
+                "details.json",
+            ),
+            (
+                supplemental.replace(
+                    "\"kind\": \"other\", \"label\": \"Align three gears\"",
+                    "\"kind\": \"level\", \"level\": 0",
+                ),
+                "Invalid evolution",
+            ),
+            (
+                supplemental.replace("\"steam-pulse\": {", "\"spin\": {"),
+                "Duplicate record ID",
+            ),
+        ] {
+            fs::write(&details, bad).unwrap();
+            assert!(
+                Pack::load(&root, "clockwork")
+                    .err()
+                    .unwrap()
+                    .contains(expected),
+                "{expected}"
+            );
+        }
         let mut empty: serde_json::Value = serde_json::from_str(&source).unwrap();
         empty["dexes"][0]["entries"] = serde_json::json!([]);
         for (bad, expected) in [
@@ -268,6 +660,7 @@ mod tests {
                 "{expected}"
             );
         }
+        fs::remove_file(details).unwrap();
         fs::remove_file(data).unwrap();
         fs::remove_file(manifest).unwrap();
         fs::remove_dir(dir).unwrap();

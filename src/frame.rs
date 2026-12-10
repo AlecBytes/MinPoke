@@ -1,5 +1,7 @@
 use crate::browse::{Browse, ROWS};
+use crate::detail::{Detail, Tab, ROWS as DETAIL_ROWS};
 use crate::menu::{Menu, ITEMS};
+use crate::pack::{Pack, STAT_LABELS};
 
 const BACKGROUND: u16 = 0x10a3;
 const ROW: u16 = 0x2128;
@@ -99,40 +101,205 @@ impl Frame {
         );
     }
 
-    pub fn draw_detail(&mut self, list: &Browse, miyoo: bool) {
+    pub fn draw_detail(&mut self, pack: &Pack, detail: &Detail, miyoo: bool) {
         self.pixels.fill(BACKGROUND);
-        let entry = list.entry(list.selected);
-        let species = &list.pack.species[&entry.species];
-        self.fit_text(44, 30, &list.pack.manifest.name, 3, MUTED, 552);
-        self.fit_text(44, 72, &species.name, 5, TEXT, 552);
-        let types = species
-            .types
-            .iter()
-            .map(|id| list.pack.types[id].as_str())
-            .collect::<Vec<_>>();
-        self.fit_text(44, 130, &types.join(" / "), 3, ACCENT, 552);
-        for (row, (dex, number)) in list
-            .pack
-            .dexes
-            .iter()
-            .filter_map(|dex| {
-                dex.entries
-                    .iter()
-                    .find(|number| number.species == entry.species)
-                    .map(|number| (dex, number))
-            })
-            .enumerate()
-        {
-            self.fit_text(
-                44,
-                175 + row * 30,
-                &format!("{} #{:03}", dex.name, number.number),
-                3,
-                TEXT,
-                552,
+        let id = detail.species();
+        let species = &pack.species[id];
+        let record = pack.details.species(id);
+        self.fit_text(44, 18, &species.name, 5, TEXT, 552);
+        if let Some(form) = record.and_then(|entry| entry.form.as_deref()) {
+            self.fit_text(44, 59, form, 2, ACCENT, 352);
+        }
+        if detail.family.len() > 1 {
+            self.text(
+                440,
+                59,
+                &format!("Family {}/{}", detail.member_number(), detail.family.len()),
+                2,
+                ACCENT,
             );
         }
-        self.text(44, 449, if miyoo { "B Back" } else { "Esc Back" }, 2, MUTED);
+
+        for (tab, label, x, width) in [
+            (Tab::Overview, "Overview", 44, 143),
+            (Tab::Moves, "Level-up Moves", 191, 250),
+            (Tab::Evolution, "Evolution", 445, 151),
+        ] {
+            let active = tab == detail.tab;
+            self.rect(x, 86, width, 31, if active { SELECTED } else { ROW });
+            self.text(x + 12, 94, label, 2, if active { BACKGROUND } else { TEXT });
+        }
+
+        match detail.tab {
+            Tab::Overview => {
+                let types = species
+                    .types
+                    .iter()
+                    .map(|id| pack.types[id].as_str())
+                    .collect::<Vec<_>>();
+                self.fit_text(44, 133, &types.join(" / "), 3, ACCENT, 552);
+                if let Some(stats) = record.and_then(|entry| entry.stats) {
+                    self.text(44, 163, "Base stats", 2, MUTED);
+                    for (index, (label, value)) in STAT_LABELS.into_iter().zip(stats).enumerate() {
+                        let x = 44 + (index % 2) * 280;
+                        let y = 187 + (index / 2) * 34;
+                        self.rect(x, y, 272, 30, ROW);
+                        self.text(x + 10, y + 8, label, 2, TEXT);
+                        self.text(x + 196, y + 5, &value.to_string(), 3, TEXT);
+                    }
+                } else {
+                    self.text(44, 178, "Base stats unavailable", 3, MUTED);
+                }
+                for (row, label) in pack
+                    .dexes
+                    .iter()
+                    .filter_map(|dex| {
+                        dex.entries
+                            .iter()
+                            .find(|entry| entry.species == id)
+                            .map(|entry| format!("{} #{:03}", dex.name, entry.number))
+                    })
+                    .enumerate()
+                {
+                    self.fit_text(
+                        44 + (row % 2) * 280,
+                        307 + (row / 2) * 24,
+                        &label,
+                        2,
+                        MUTED,
+                        272,
+                    );
+                }
+            }
+            Tab::Moves => match record.and_then(|entry| entry.level_up.as_deref()) {
+                None => {
+                    let unavailable =
+                        record.and_then(|entry| entry.level_up_unavailable.as_deref());
+                    let label = if unavailable.is_some() {
+                        "No access to level-up moves"
+                    } else {
+                        "Level-up data unavailable"
+                    };
+                    self.text(44, 146, label, 3, MUTED);
+                    if let Some(reason) = unavailable {
+                        self.fit_text(44, 180, reason, 2, MUTED, 552);
+                    }
+                }
+                Some([]) => self.text(44, 146, "No level-up moves", 3, MUTED),
+                Some(learnset) => {
+                    let moves = pack.details.moves.as_ref().unwrap();
+                    for (row, entry) in learnset
+                        .iter()
+                        .enumerate()
+                        .skip(detail.top)
+                        .take(DETAIL_ROWS)
+                    {
+                        let y = 133 + (row - detail.top) * 34;
+                        let level = if entry.level == 1 {
+                            "Start".into()
+                        } else {
+                            format!("Lv {}", entry.level)
+                        };
+                        self.detail_row(y, 31, row == detail.selected);
+                        self.text(58, y + 8, &level, 2, ACCENT);
+                        self.fit_text(151, y + 5, &moves[&entry.move_id].name, 3, TEXT, 431);
+                    }
+                    let item = &moves[&learnset[detail.selected].move_id];
+                    let value =
+                        |v: Option<u16>| v.map_or_else(|| "-".to_owned(), |n| n.to_string());
+                    let accuracy = item
+                        .accuracy
+                        .map_or_else(|| "-".to_owned(), |n| format!("{n}%"));
+                    let info = format!(
+                        "{}   Pow {}   Acc {}   PP {}",
+                        item.type_id
+                            .as_ref()
+                            .map_or("-", |id| pack.types[id].as_str()),
+                        value(item.power),
+                        accuracy,
+                        value(item.pp.map(u16::from))
+                    );
+                    self.fit_text(44, 350, &info, 2, MUTED, 552);
+                    self.text(
+                        44,
+                        376,
+                        &format!("{} of {}", detail.selected + 1, learnset.len()),
+                        2,
+                        MUTED,
+                    );
+                }
+            },
+            Tab::Evolution => match &pack.details.evolutions {
+                None => self.text(44, 146, "Evolution data unavailable", 3, MUTED),
+                Some(_) if detail.edges.is_empty() => {
+                    self.text(44, 146, "No evolution links", 3, MUTED)
+                }
+                Some(rules) => {
+                    for (row, index) in detail
+                        .edges
+                        .iter()
+                        .enumerate()
+                        .skip(detail.top)
+                        .take(DETAIL_ROWS)
+                    {
+                        let edge = &rules[*index];
+                        let y = 130 + (row - detail.top) * 46;
+                        self.detail_row(y, 45, row == detail.selected);
+                        let label = format!(
+                            "{} > {}",
+                            pack.species[&edge.from].name, pack.species[&edge.to].name
+                        );
+                        self.fit_text(56, y, &label, 2, TEXT, 530);
+                        self.fit_text(56, y + 15, &edge.condition.label(), 2, ACCENT, 530);
+                        if let Some(status) = edge.availability.label() {
+                            self.fit_text(56, y + 30, &status, 2, MUTED, 530);
+                        }
+                    }
+                    if detail.edges.len() > DETAIL_ROWS {
+                        self.text(
+                            44,
+                            408,
+                            &format!("{} of {}", detail.selected + 1, detail.edges.len()),
+                            2,
+                            MUTED,
+                        );
+                    }
+                }
+            },
+        }
+
+        self.rect(44, 430, 552, 2, ROW);
+        let scroll = if detail.tab == Tab::Overview {
+            ""
+        } else {
+            "   Up/Down Scroll"
+        };
+        let family = if detail.family.len() < 2 {
+            ""
+        } else if miyoo {
+            "   L/R Family"
+        } else {
+            "   PgUp/Dn Family"
+        };
+        self.fit_text(44, 439, &format!("< > Tabs{scroll}{family}"), 2, MUTED, 552);
+        let select = if detail.tab == Tab::Evolution && !detail.edges.is_empty() {
+            if miyoo {
+                "A Open linked Pokémon   "
+            } else {
+                "Enter Open linked Pokémon   "
+            }
+        } else {
+            ""
+        };
+        let back = if miyoo { "B Back" } else { "Esc Back" };
+        self.text(44, 459, &format!("{select}{back}"), 2, MUTED);
+    }
+
+    fn detail_row(&mut self, y: usize, height: usize, selected: bool) {
+        self.rect(44, y, 552, height, ROW);
+        if selected {
+            self.rect(44, y, 4, height, ACCENT);
+        }
     }
 
     pub fn draw_error(&mut self, miyoo: bool) {
@@ -262,8 +429,15 @@ fn glyph(ch: char) -> [u8; 7] {
         '#' => [10, 10, 31, 10, 31, 10, 10],
         '\'' | '’' => [4, 4, 8, 0, 0, 0, 0],
         '.' => [0, 0, 0, 0, 0, 0, 4],
+        ',' => [0, 0, 0, 0, 6, 2, 4],
         ':' => [0, 0, 4, 0, 0, 4, 0],
+        ';' => [0, 0, 4, 0, 6, 2, 4],
+        '%' => [25, 25, 2, 4, 8, 19, 19],
         '-' => [0, 0, 0, 31, 0, 0, 0],
+        '<' => [0, 2, 4, 8, 4, 2, 0],
+        '>' => [0, 8, 4, 2, 4, 8, 0],
+        '+' => [0, 4, 4, 31, 4, 4, 0],
+        '=' => [0, 0, 31, 0, 31, 0, 0],
         ' ' => [0; 7],
         _ => [14, 17, 1, 6, 4, 0, 4],
     }

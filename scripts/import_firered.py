@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 from urllib.request import urlopen
+from firered_details import generate_details
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "5787c890a4d0650e4c624bf1d17e5e7286b4500c"
@@ -42,7 +43,10 @@ def generate(source, output):
     ids = {r["id"]: r["identifier"] for r in rows("pokemon_species")}
     names = {r["pokemon_species_id"]: r["name"] for r in rows("pokemon_species_names")
              if r["local_language_id"] == language}
-    defaults = {r["species_id"]: r["id"] for r in rows("pokemon") if r["is_default"] == "1"}
+    pokemon = rows("pokemon")
+    defaults = {r["species_id"]: r["id"] for r in pokemon if r["is_default"] == "1"}
+    attack_form = next(r for r in pokemon if r["identifier"] == "deoxys-attack")
+    defaults[attack_form["species_id"]] = attack_form["id"]
     type_ids = {r["id"]: r["identifier"] for r in rows("types")}
     type_names = {r["type_id"]: r["name"] for r in rows("type_names")
                   if r["local_language_id"] == language}
@@ -81,12 +85,16 @@ def generate(source, output):
         raise ValueError("Unexpected Generation III types")
     if (by_id["nidoran-f"]["name"], by_id["nidoran-m"]["name"]) != ("Nidoran♀", "Nidoran♂"):
         raise ValueError("Unexpected Nidoran display names")
+    details = generate_details(source, species, {ids[key]: defaults[key] for _, key in by_dex["national"]},
+                               type_ids, language, ROOT / "scripts/firered-facts.json")
+    used_by_moves = {move["type_id"] for move in details["moves"].values()}
+    types_used.update(key for key, value in type_ids.items() if value in used_by_moves)
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "manifest.json", {
-        "schema_version": 1, "id": "firered", "name": "Pokémon FireRed",
+        "schema_version": 2, "id": "firered", "name": "Pokémon FireRed",
         "game_version": "Original English FireRed (Generation III; FireRed/LeafGreen version group)",
-        "language": "en", "data_revision": "1", "sections": ["pokedex"],
-        "provenance": f"PokéAPI CSV {REVISION}; see POKEAPI-LICENSE.md",
+        "language": "en", "data_revision": "2", "sections": ["pokedex", "details"],
+        "provenance": f"PokéAPI CSV {REVISION}; checked against original FireRed; see POKEAPI-LICENSE.md",
     })
     write_json(output / "pokemon.json", {
         "types": [{"id": type_ids[t], "name": type_names[t]} for t in sorted(types_used, key=int)],
@@ -96,6 +104,7 @@ def generate(source, output):
         ]} for dex, entries in by_dex.items()],
     })
     (output / "POKEAPI-LICENSE.md").write_bytes((source / "LICENSE.md").read_bytes())
+    write_json(output / "details.json", details)
 
 
 def main():

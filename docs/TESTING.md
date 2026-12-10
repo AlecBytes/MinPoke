@@ -55,3 +55,22 @@ Alec reported an overall validation pass for 0.0.2. Firmware versions, device ti
 - Windows SDL smoke testing at 640×480 and 752×560 covered the FireRed list, paging, scope/order, details, retained list view, home placeholders and exit. The same run exercised the synthetic pack and recovered from missing and malformed packs. The data root contained spaces and differed from the working directory.
 - Three fresh Windows release processes reported 102–110 ms from Rust startup through the home frame and 1.47–1.61 ms for the first FireRed frame. Approximate peak working set after browsing was 13.7–14.3 MiB. These measurements use the workstation's normal filesystem cache.
 - ARM ELF and ZIP inspection passed. The published MinUI ABI, loader and direct dependencies match the baseline. The maximum referenced glibc version is 2.28. The FireRed files occupy 43,151 bytes total including the upstream notice. The uncompressed ZIP is about 780 KiB.
+
+## Issue #6 physical-device checklist
+
+Run on the Miyoo Mini Plus at 640×480 and the Mini Flip (MY285) at 640×480 and 752×560 where available. Hardware validation is pending for the 0.0.3 test PAK.
+
+1. Record the ZIP SHA-256 or PR commit, device model, stock firmware, MinUI version and display mode. Extract the inner `MinPoke-miyoomini.zip` at the root of a backed-up or spare MinUI SD card. Confirm `Tools/miyoomini/MinPoke.pak/data/firered/details.json` is present. Safely eject, boot MinUI and launch **Tools → MinPoke** with Wi-Fi off.
+2. Open Bulbasaur from the Kanto list. On **Overview**, verify Grass/Poison and HP 45, Attack 49, Defense 49, Sp. Attack 65, Sp. Defense 65 and Speed 45. Right opens **Level-up Moves**. Verify Start, level 15 Poison Powder and Sleep Powder, and scroll to the bottom. Use R to switch to Ivysaur and Venusaur on that tab. Use L to return and B to confirm the original row and viewport.
+3. Open Eevee's **Evolution** tab, verify the three stone branches and the unavailable Espeon and Umbreon branches. Highlight Umbreon and press A, then visit its Overview and moves. B should return to the original Kanto Eevee selection. Also check Pikachu → Raichu (Thunder Stone), Kadabra → Alakazam (trade), Golbat → Crobat (friendship 220+ and National Dex) and Scyther → Scizor (trade holding Metal Coat and National Dex).
+4. Select National scope and open Deoxys #386. Verify the **Attack Forme** label, Attack and Sp. Attack 180, Defense and Sp. Defense 20, and level-15 Taunt. Check that headings, selection and button hints fit the display.
+5. Back out from details to the list, then home and back to MinUI. Repeat launch and exit. Save `.userdata/miyoomini/logs/MinPoke.txt` before relaunching and report the home, first Pokédex and first detail frame timings, `VmHWM` if logged, and any readability or input issues.
+
+### Issue #6 desktop and build results
+
+- `python scripts/build.py check` passed on Windows x64 with Rust 1.85.1. It ran `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and 11 Rust tests.
+- Reimporting the pinned CSVs reproduced the four FireRed files byte for byte. `verify_firered_details.py` checked all 386 stat lines and level-up tables, all 354 catalog moves and all 184 evolution links against the pinned FireRed reference.
+- Windows SDL 1.2.15 smoke tests exercised tab changes, learnset scrolling, shoulder equivalents, link selection, a National-only family member reached from Kanto, and an identical list viewport after Back at 640×480 and 752×560. The synthetic and legacy packs also passed desktop smoke tests.
+- Three fresh FireRed runs reported 86–93 ms to the home frame, 3.65–3.89 ms to the first Pokédex frame, and 0.65–0.99 ms to the first detail frame. Windows peak working set after browsing was 14.37–14.84 MiB. The measurements use normal filesystem caching.
+- `python scripts/build.py pak` produced a 1,106,367-byte local ZIP with 255,266 bytes of FireRed data and notice. ZIP integrity, SD-root paths, line endings, file modes and packaged data bytes passed inspection. GNU `readelf` confirmed ELF32 ARM EABI5 hard-float, the MinUI interpreter and direct dependencies, and a maximum glibc requirement of 2.28.
+- The packaged launcher passed a POSIX smoke test with a stub executable. It resolved the pack path with spaces, inherited the MinUI library path, preserved the stub's exit status and wrote to both supported log locations.

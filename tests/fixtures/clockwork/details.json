@@ -1,0 +1,22 @@
+{
+  "species": {
+    "cog-01": {
+      "stats": [20, 30, 40, 50, 60, 70],
+      "level_up": [
+        {"level": 1, "move_id": "spin"},
+        {"level": 4, "move_id": "spin"},
+        {"level": 4, "move_id": "steam-pulse"}
+      ]
+    },
+    "spring-02": {"level_up": []},
+    "cog-variant": {"form": "Steam variant", "level_up_unavailable": "Factory-locked"}
+  },
+  "moves": {
+    "spin": {"name": "Gear Spin", "type_id": "copper", "power": 12, "accuracy": 90, "pp": 50},
+    "steam-pulse": {"name": "Steam Pulse", "type_id": "steam", "pp": 10}
+  },
+  "evolutions": [
+    {"from": "cog-01", "to": "spring-02", "condition": {"kind": "other", "label": "Align three gears"}, "availability": {"kind": "available"}},
+    {"from": "cog-01", "to": "cog-variant", "condition": {"kind": "unknown"}, "availability": {"kind": "unknown"}}
+  ]
+}
