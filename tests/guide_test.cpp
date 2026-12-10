@@ -196,8 +196,8 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(screen(app) == all_moves);
     keys(app, {B::right, B::down, B::down, B::a});
     shown(app, "1/50");
-    shown(app, "Focus Punch");
-    assert(screen(app).find("TM01") == std::string::npos);
+    shown(app, "TM01 Focus Punch");
+    shown(app, "TM02 Dragon Claw");
     const auto tm_moves = screen(app);
     keys(app, {B::a});
     shown(app, "Machine");
@@ -207,6 +207,7 @@ bool learns(Id sid, const Move& target, int method, int value)
     keys(app, {B::right, B::down, B::a});
     shown(app, "1/8");
     shown(app, "Cut");
+    assert(screen(app).find("HM01") == std::string::npos);
     assert(screen(app).find("Focus Punch") == std::string::npos);
     keys(app, {B::right, B::up, B::up, B::up, B::a});
     assert(screen(app) == all_moves);

@@ -557,6 +557,7 @@ Row App::row(Page& p, int index)
     {
         output.id = _results[index];
         const Move& move = _pack.moves[output.id];
+        if(p.move_order == MoveOrder::tm) { title.machine(move.machine).add(' '); }
         title.add(_pack.text(move.name));
         right.add(move.type == no_type ? "Varies/?" : _pack.text(_pack.types[move.type]));
         break;
