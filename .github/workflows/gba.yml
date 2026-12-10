@@ -30,7 +30,8 @@ jobs:
           python3 scripts/compile_guide.py
           arm-none-eabi-g++ --version
           make -C gba -j2
-          python3 scripts/package_gba.py --revision "$(git rev-parse HEAD)" --butano .work/butano --out dist/feedback
+          revision="$(git -c safe.directory="$PWD" rev-parse HEAD)"
+          python3 scripts/package_gba.py --revision "$revision" --butano .work/butano --out dist/feedback
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: MinPoke-gba

@@ -54,6 +54,8 @@ def main():
     parser.add_argument("--butano", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        raise ValueError("Expected a full Git source revision")
     root = Path(__file__).resolve().parents[1]
     rom = root / "gba/MinPoke.gba"
     elf = root / "gba/MinPoke.elf"
@@ -70,12 +72,12 @@ def main():
     output = args.out
     for source, name in (
         (rom, "MinPoke.gba"), (link_map, "MinPoke.map"), (root / "LICENSE", "LICENSE"),
-        (root / "README.md", "README.md"), (root / "docs/TESTING.md", "TESTING.md"),
-        (root / "docs/FIRERED-DATA.md", "FIRERED-DATA.md"),
-        (root / "docs/REFERENCES.md", "REFERENCES.md"),
+        (root / "README.md", "README.md"),
         (root / "data/firered/POKEAPI-LICENSE.md", "POKEAPI-LICENSE.md"),
     ):
         shutil.copyfile(source, output / name)
+    shutil.copytree(root / "docs", output / "docs", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("legacy"))
     shutil.copyfile(args.butano / "LICENSE", output / "BUTANO-LICENSE")
     # Upstream keeps the notices for bundled components here.
     shutil.copytree(args.butano / "licenses", output / "butano-notices", dirs_exist_ok=True)

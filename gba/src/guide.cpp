@@ -7,7 +7,7 @@ namespace
 constexpr const char keys[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.'\x7f\x80";
 constexpr int key_columns = 7;
 constexpr int key_count = sizeof(keys) - 1;
-constexpr const char* home_names[] = {"Pok\x82" "dex", "Type Matchups", "Moves", "Locations", "Controls"};
+constexpr const char* home_names[] = {"Pok\x81" "dex", "Type Matchups", "Moves", "Locations", "Controls"};
 constexpr const char* home_notes[] = {
     "Kanto & National species", "Generation III type chart", "Stats & learn compatibility",
     "FireRed encounters", "Buttons & search",
@@ -618,7 +618,7 @@ void App::header(Frame& frame, Page& p)
         hint = "D-pad Browse       A Open";
         break;
     case View::dex:
-        heading.add("Pok\x82" "dex");
+        heading.add("Pok\x81" "dex");
         subtitle.add(_pack.text(_pack.dexes[p.scope].name)).add(p.alphabetical ? " / A-Z" : " / Number");
         if(p.type >= 0) { subtitle.add(" / ").add(_pack.text(_pack.types[p.type])); }
         hint = "L/R Page Start:Find Sel:Type";

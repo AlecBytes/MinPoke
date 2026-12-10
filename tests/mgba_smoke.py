@@ -216,6 +216,8 @@ def run(core, rom, output):
     query("EEVEE")
     press("A", "Right", "Right")
     check("Evolution", "05-eevee-evolution")
+    press("Down", "Down", "Down")
+    check("Unavailable: No day/night")
     press("R")
     assert "Eevee" not in screen_text(emu.rgb(), font).splitlines()[1]
     press("B")
@@ -247,11 +249,25 @@ def run(core, rom, output):
     check("Pidgey", "11-location-encounters")
     press("A")
     check("Encounter", "12-encounter-links")
-    press("A", "B", "Down", "A", "B", "B", "B", "B", "B")
-    press("Up", "Up", "Up", "A", "Left")
+    press("A", "B", "Down", "A", "B", "B", "B", "B")
+    query("MOUNT EMBER")
+    for _ in range(6):
+        if "team rocket" in screen_text(emu.rgb(), font).lower():
+            break
+        press("Down")
+    press("A")
+    check("team rocket", "14-long-location")
+    press("B", "B", "Up", "Up", "Up", "A", "Left")
     query("SANDSHREW")
     press("A", "Left")
     check("LeafGreen exclusive", "13-missing-availability")
+    press("B")
+    query("152")
+    check("#152 Chikorita")
+    press("A")
+    check("Overview")
+    press("Left")
+    check("No verified locations")
     print(f"{emu.version}: {len(emu.transitions)} visible transitions, "
           f"{min(emu.transitions)}–{max(emu.transitions)} frames after input")
     emu.close()
@@ -260,7 +276,7 @@ def run(core, rom, output):
     emu.frames(100)
     assert check("MinPoke") == home, "Fresh launch did not restore the same home frame"
     emu.close()
-    print(f"Repeated boot and 13 native screenshots passed: {output}")
+    print(f"Repeated boot and 14 native screenshots passed: {output}")
 
 
 def main():
