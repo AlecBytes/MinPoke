@@ -14,7 +14,7 @@ The inspected MinUI card had `Roms/03) Game Boy Advance (GBA)` and a gpSP launch
 2. In Pokédex, **Left** switches scope and **Right** switches sort. **Start** opens search and **Select** opens the type filter. In search, **A** enters a character, **Select** deletes, **L** clears and **B**, **Start** or **R** shows results. Switch to National, search **386** and open Deoxys. **B** should restore the result.
 3. In a species, **Left/Right** changes tabs, **L/R** changes family member and **Start** changes Learnset methods. Check Eevee's branches and Charizard's **4× Rock** defense.
 4. Change types with **Left/Right** and offense/defense with **A**. In Moves, check **Shadow Ball → Physical** and follow a compatible species. In Locations, try **Route 1 → Land → Pidgey** and follow both cross-links. In Sandshrew's Locations tab, check the LeafGreen notice.
-5. Report device, firmware/core, ROM hash, scaling mode, clipping or lag and exit/resume behavior. All three physical tests are pending.
+5. Report device, firmware/core, ROM hash, scaling mode, clipping or lag and exit/resume behavior. The owner reported that the feedback ROM works. The report did not specify the device, core, or checklist steps, so device-by-device verification remains pending.
 
 ## Host and desktop checks
 
