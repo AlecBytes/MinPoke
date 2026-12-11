@@ -50,3 +50,7 @@ The owner confirmed that the five-edition feedback ROM works and approved mergin
 PR #22 integrated TM/HM numbering and sort alongside pack selection. PR #18 brings empty-result controls, held-button behavior and candidate packaging to the five-edition build. [Generation III integration](https://github.com/AlecBytes/MinPoke/pull/22) [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18)
 
 For the [Johto packs](GEN2.md), check the two orders, Eevee?s day/night branches, Gold versus Silver exclusives, Crystal?s tutor and a time-specific encounter. Return to FireRed and confirm a fresh search. Hardware checks can be batched with Generation I.
+
+### Eight-game verification
+
+[Build c9012ff](https://github.com/AlecBytes/MinPoke/actions/runs/48892872732) produced two identical 1,422,472-byte ROMs with devkitARM 16.1.0 and Butano 21.10.1. SHA-256 was 13595deb4109b89d8776c86b988f7b8bfd64f69f7b63b1dec6304ea82bd61a0a. ELF allocation was 30,772 bytes EWRAM and 11,040 bytes IWRAM, excluding live stack peaks and unused heap. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. Desktop mGBA 0.11-212-7a12d6d passed boot, restore and eight-game navigation. Additional checks covered the Crystal tutor, Eevee timing, Route 32 groups and Curse. [Native screenshots](SCREENSHOTS.md#generation-ii-guides)

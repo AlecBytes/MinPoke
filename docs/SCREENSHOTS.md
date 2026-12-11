@@ -19,3 +19,19 @@ These native 240×160 captures show the selector and the edition-specific Deoxys
 | Switch Game | LeafGreen | Ruby | Sapphire | Emerald |
 | --- | --- | --- | --- | --- |
 | ![Five-edition selector](screenshots/19-gen-iii-selector.png) | ![Defense Forme](screenshots/20-leafgreen-deoxys.png) | ![Normal Forme in Ruby](screenshots/21-ruby-deoxys.png) | ![Normal Forme in Sapphire](screenshots/22-sapphire-deoxys.png) | ![Speed Forme](screenshots/23-emerald-deoxys.png) |
+
+## Generation II guides
+
+The eight-game ROM runs at 240 by 160. These screenshots come from the [tested candidate](https://github.com/AlecBytes/MinPoke/actions/runs/48892872732).
+
+| Selector | Gold | Silver |
+| --- | --- | --- |
+| ![Eight games](screenshots/johto/19-gen-iii-selector.png) | ![Chikorita in New order](screenshots/johto/24-gold-stats.png) | ![Magnemite on Route 11](screenshots/johto/25-silver-location.png) |
+
+| Crystal tutor | Espeon | Umbreon |
+| --- | --- | --- |
+| ![Teacher and compatibility](screenshots/johto/27-crystal-tutor.png) | ![Morning or day](screenshots/johto/28-eevee-day.png) | ![Night](screenshots/johto/29-eevee-night.png) |
+
+| Time and swarms | Tree groups | TM03 |
+| --- | --- | --- |
+| ![Route 32](screenshots/johto/30-route-32.png) | ![Headbutt groups](screenshots/johto/31-headbutt.png) | ![Curse](screenshots/johto/32-curse.png) |
