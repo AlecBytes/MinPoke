@@ -2,7 +2,7 @@
 
 MinPoke is an offline Game Boy Advance homebrew reference for the original English Pokémon FireRed, LeafGreen, Ruby, Sapphire and Emerald. One `MinPoke.gba` contains regional and National Pokédexes, Type Matchups, Moves and Locations for all five editions. It starts in FireRed. Select **Switch Game** on Home to change editions.
 
-Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md) and [data coverage](docs/FIRERED-DATA.md).
+Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md), [release candidate instructions](docs/RELEASE.md) and [data coverage](docs/FIRERED-DATA.md).
 
 ## Build
 

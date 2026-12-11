@@ -175,6 +175,8 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(screen(app) == before);
     keys(app, {B::start, B::a, B::a, B::b});
     shown(app, "No matches");
+    shown(app, "Find: AA");
+    shown(app, "Select: Type");
     keys(app, {B::start, B::l, B::select, B::b, B::left});
     shown(app, "National");
     keys(app, {B::start, B::down, B::down, B::down, B::down, B::right, B::a, B::right, B::right,

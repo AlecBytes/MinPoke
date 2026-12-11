@@ -687,18 +687,18 @@ void App::header(Frame& frame, Page& p)
         heading.add("Pok\x81" "dex");
         subtitle.add(pack().text(pack().dexes[p.scope].name)).add(p.alphabetical ? " / A-Z" : " / Number");
         if(p.type >= 0) { subtitle.add(" / ").add(pack().text(pack().types[p.type])); }
-        hint = "L/R Page Start:Find Sel:Type";
+        hint = "A Open  B Back  L/R Page";
         break;
     case View::moves:
         heading.add("Moves");
         subtitle.add(move_order_labels[static_cast<int>(p.move_order)]);
         if(p.type >= 0) { subtitle.add(" / ").add(pack().text(pack().types[p.type])); }
-        hint = "L/R Page Start:Find Sel:Type";
+        hint = "A Open  B Back  L/R Page";
         break;
     case View::locations:
         heading.add("Locations");
         subtitle.add("Encounter areas");
-        hint = "L/R Page   Start Find";
+        hint = "A Open  B Back  L/R Page";
         break;
     case View::types:
         heading.add("Type Matchups");
@@ -780,12 +780,20 @@ void App::header(Frame& frame, Page& p)
 void App::build_rows(Frame& frame, Page& p)
 {
     const int total = count(p);
-    if(p.view == View::moves) { frame.put(17, 1, "> Sort            B Back", muted); }
+    if(list_view(p.view))
+    {
+        if(p.view != View::locations)
+        {
+            frame.put(17, 1, p.view == View::dex ? "< Scope  > Sort" : "> Sort", muted);
+        }
+        frame.put(18, 1, p.view == View::locations ? "Start: Find" : "Start: Find  Select: Type", muted);
+    }
     if(!total)
     {
         const char* empty = "No matches";
         if(p.view == View::types || (p.view == View::pokemon && p.tab == 3)) { empty = "Type chart unavailable"; }
         if(p.view == View::move) { empty = "No verified learners"; }
+        if(p.view == View::moves && !pack().moves.size) { empty = "Move catalog unavailable"; }
         if(p.view == View::locations && !pack().areas.size) { empty = "Encounter data unavailable"; }
         if(p.view == View::pokemon)
         {
@@ -802,7 +810,12 @@ void App::build_rows(Frame& frame, Page& p)
             }
         }
         wrapped(frame, 6, empty, muted);
-        if(list_view(p.view)) { frame.put(8, 1, "Start: edit or clear search", accent); }
+        if(list_view(p.view) && *p.query)
+        {
+            char query[29];
+            Line(query, sizeof(query)).add("Find: ").add(p.query);
+            frame.put(8, 1, query, accent, 28);
+        }
         if(p.view == View::pokemon && p.tab == 1)
         {
             frame.put(16, 1, "Start: change learn method", muted);
@@ -838,7 +851,6 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.top) { frame.put(15, 26, "^", accent); }
     if(p.top + visible < total) { frame.put(15, 28, "v", accent); }
     frame.put(15, 1, summary, muted, 24);
-    if(p.view == View::dex) { frame.put(17, 1, "< Scope  > Sort   B Back", muted); }
     if(p.view == View::types) { frame.put(17, 1, "Type only", muted); }
     if(p.view == View::pokemon && p.tab == 1)
     {
@@ -875,7 +887,6 @@ void App::build_rows(Frame& frame, Page& p)
     {
         const Area& area = pack().areas[_results[p.selection]];
         wrapped(frame, 16, pack().text(area.name), accent);
-        if(area.parent) { frame.put(18, 1, pack().text(area.parent), muted, 28); }
     }
     if(p.view == View::method)
     {

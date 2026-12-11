@@ -104,7 +104,10 @@ bool input()
     for(const Binding& binding : bindings)
     {
         int& repeat = repeats[i++];
-        repeat = binding.held && binding.held() ? repeat + 1 : 0;
+        const bool vertical = binding.button == guide::Button::up || binding.button == guide::Button::down;
+        const bool repeatable = vertical || app.current().view == guide::View::search ||
+                                app.current().view == guide::View::types;
+        repeat = repeatable && binding.held && binding.held() ? repeat + 1 : 0;
         if(repeat > 24) { repeat = 19; }
         if(!active && (binding.pressed() || repeat == 19)) { active = &binding; }
     }
