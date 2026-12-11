@@ -13,7 +13,7 @@ The inspected MinUI card had `Roms/03) Game Boy Advance (GBA)` and a gpSP launch
 1. Try native or aspect-preserving scaling and your usual scaling. Verify A/B, L/R, Start and Select, then exit via the emulator menu. Try both a state resume and a fresh launch.
 2. In Pokédex, **Left** switches scope and **Right** switches sort. **Start** opens search and **Select** opens the type filter. In search, **A** enters a character, **Select** deletes, **L** clears and **B**, **Start** or **R** shows results. Switch to National, search **386** and open Deoxys. **B** should restore the result.
 3. In a species, **Left/Right** changes tabs, **L/R** changes family member and **Start** changes Learnset methods. Check Eevee's branches and Charizard's **4× Rock** defense.
-4. Change types with **Left/Right** and offense/defense with **A**. In Moves, check **Shadow Ball → Physical** and follow a compatible species. In Locations, try **Route 1 → Land → Pidgey** and follow both cross-links. In Sandshrew's Locations tab, check the LeafGreen notice.
+4. Change types with **Left/Right** and offense/defense with **A**. In Moves, press **Right** to open **Sort Moves**. Check the TM-only and HM-only views in machine-number order. The TM view shows the TM number, move name, and type from left to right. Open a move to see its number. Check **Shadow Ball → Physical / TM30** or **Surf → HM03** and follow a compatible species. In Locations, try **Route 1 → Land → Pidgey** and follow both cross-links. In Sandshrew's Locations tab, check the LeafGreen notice.
 5. Report device, firmware/core, ROM hash, scaling mode, clipping or lag and exit/resume behavior. The owner reported that the feedback ROM works. The report did not specify the device, core, or checklist steps, so device-by-device verification remains pending.
 
 ## Host and desktop checks
@@ -28,3 +28,23 @@ Run `python3 tests/mgba_smoke.py --core <mGBA libretro core> --rom gba/MinPoke.g
 - The ELF allocates 30,772 bytes in EWRAM and 10,836 bytes in IWRAM. Render assets use 27,136 bytes of background VRAM and 32 bytes of palette RAM. The ELF section report and link map are in the download. Stack high-water usage was not instrumented.
 - The host tests passed on Windows with GCC 13.2.0 and in Linux CI. They covered navigation, the alternate Clockwork type matrix, absent schema 1 data and rejection of malformed tables. Independent audits checked 386 stat lines and ordered learnsets, 354 move records, 184 evolution links, 289 type pairs, 315 wild tables and nine trade pairs. Base and supplemental data reproduced byte-for-byte.
 - Desktop mGBA libretro `0.11-212-7a12d6d` passed repeated boot, all four guide routes, cross-links, prefix and exact-number searches, the type filter, button paging and held scrolling, a long location name, and both missing-location states. Every observed transition appeared two emulated frames after a button press. [Native screenshot gallery](SCREENSHOTS.md)
+
+## Multi-game development checks
+
+Run `python scripts/test_guide.py` to test all five editions and the legacy synthetic pack. The host tests switch through the five real editions, follow a learnset link in each and check dex membership, editions' Deoxys formes, version exclusives and machine counts. The synthetic registry test checks selector cancellation, filter and query resets with different pack-local IDs, duplicate game ID rejection and deterministic generation.
+
+Run the initial cross-edition catalog and encounter audit with the existing pinned FireRed CSV directories and the three reference checkouts listed in the data notes.
+
+```sh
+python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --pokefirered .work/firered-upstream --pokeruby .work/pokeruby --pokeemerald .work/pokeemerald
+```
+
+Add `--multi-game` to the desktop mGBA command for the default five-game ROM. The check traverses the selector, regional dexes and Deoxys entries before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+
+The clean ARM build at `fe7dd7229633fef7535bbb4bb024f3f88a977795` passed the ROM header and cartridge checks with devkitARM 16.1.0. The linked ROM is 1,001,480 bytes. The ELF reports 30,772 allocated EWRAM bytes and 11,040 allocated IWRAM bytes, excluding live stack peaks and unused heap capacity. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. The downloaded ROM SHA-256 is `ad1afcb27c9d47a9fe8d8a07460441bd65831bbb79e575924b333c7deb3fb79b`. [CI run](https://github.com/AlecBytes/MinPoke/actions/runs/48669222034)
+
+Desktop mGBA libretro `0.11-212-7a12d6d` passed the FireRed smoke suite, then switched through LeafGreen, Ruby, Sapphire and Emerald before restoring a fresh FireRed home screen. It produced 23 native screenshots. [Edition screenshots](SCREENSHOTS.md#generation-iii-edition-selection)
+
+The owner confirmed that the five-edition feedback ROM works and approved merging PR #22. Model-specific results were not reported. For per-model checks, boot the same ROM, open **Switch Game**, and visit a Kanto and a Hoenn edition. Look up a species and follow its learnset and encounter links, then switch back to FireRed and confirm that its default view returns.
+
+PR #22 integrated TM/HM numbering and sort alongside pack selection. PR #18 brings empty-result controls, held-button behavior and candidate packaging to the five-edition build. [Generation III integration](https://github.com/AlecBytes/MinPoke/pull/22) [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18)

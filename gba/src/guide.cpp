@@ -7,12 +7,14 @@ namespace
 constexpr const char keys[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.'\x7f\x80";
 constexpr int key_columns = 7;
 constexpr int key_count = sizeof(keys) - 1;
-constexpr const char* home_names[] = {"Pok\x81" "dex", "Type Matchups", "Moves", "Locations", "Controls"};
+constexpr const char* home_names[] = {"Pok\x81" "dex", "Type Matchups", "Moves", "Locations", "Controls", "Switch Game"};
 constexpr const char* home_notes[] = {
-    "Kanto & National species", "Generation III type chart", "Stats & learn compatibility",
-    "FireRed encounters", "Buttons & search",
+    "Species and evolutions", "Offense and defense", "Move values and compatibility",
+    "Areas and encounter methods", "Buttons and search", "Choose another guide",
 };
-constexpr View destinations[] = {View::dex, View::types, View::moves, View::locations, View::help};
+constexpr View destinations[] = {View::dex, View::types, View::moves, View::locations, View::help, View::games};
+constexpr const char* move_order_labels[] = {"A-Z", "Catalog order", "TM moves only", "HM moves only"};
+constexpr int move_order_count = sizeof(move_order_labels) / sizeof(move_order_labels[0]);
 constexpr const char* tabs[] = {"Overview", "Learnset", "Evolution", "Defense", "Locations"};
 constexpr const char* methods[] = {"Start", "TM", "HM", "Tutor", "Egg"};
 constexpr const char* learn_groups[] = {"All", "Level-up", "TM/HM", "Tutor", "Egg"};
@@ -74,6 +76,12 @@ struct Line
         while(width-- > count) { add('0'); }
         while(count) { add(digits[--count]); }
         return *this;
+    }
+
+    Line& machine(int code)
+    {
+        if(code > hm_offset) { return add("HM").number(code - hm_offset, 2); }
+        return add("TM").number(code, 2);
     }
 
     Line& dex_number(int value)
@@ -177,14 +185,14 @@ void Frame::put(int row, int column, const char* text, Ink ink, int limit)
 
 void App::grouped_types(int attack, int defend, int second)
 {
-    if(!_pack.effectiveness) { return; }
+    if(!pack().effectiveness) { return; }
     constexpr int factors[] = {16, 8, 4, 2, 1, 0};
     for(int factor : factors)
     {
-        for(int i = 0; i < _pack.types.size; ++i)
+        for(int i = 0; i < pack().types.size; ++i)
         {
-            int actual = attack < 0 ? combined_multiplier(_pack, i, defend, second) :
-                                      _pack.multiplier(attack, i) * 2;
+            int actual = attack < 0 ? combined_multiplier(pack(), i, defend, second) :
+                                      pack().multiplier(attack, i) * 2;
             if(actual == factor)
             {
                 _results[_count] = Id(i);
@@ -201,20 +209,20 @@ void App::collect(const Page& p)
     {
     case View::dex:
     {
-        const Range range = _pack.dexes[p.scope].entries;
-        for(int i = 0; i < _pack.species.size; ++i) { _scope_numbers[i] = 0; }
+        const Range range = pack().dexes[p.scope].entries;
+        for(int i = 0; i < pack().species.size; ++i) { _scope_numbers[i] = 0; }
         for(int i = 0; i < range.count; ++i)
         {
-            const DexEntry& entry = _pack.dex_entries[range.first + i];
+            const DexEntry& entry = pack().dex_entries[range.first + i];
             _scope_numbers[entry.species] = entry.number;
         }
-        const int limit = p.alphabetical ? _pack.species.size : range.count;
+        const int limit = p.alphabetical ? pack().species.size : range.count;
         for(int i = 0; i < limit; ++i)
         {
-            const Id id = p.alphabetical ? _pack.species_az[i] : _pack.dex_entries[range.first + i].species;
-            const Species& species = _pack.species[id];
+            const Id id = p.alphabetical ? pack().species_az[i] : pack().dex_entries[range.first + i].species;
+            const Species& species = pack().species[id];
             if(_scope_numbers[id] && (p.type < 0 || species.types[0] == p.type || species.types[1] == p.type)
-               && matches(p.query, _pack.text(species.name), _scope_numbers[id]))
+               && matches(p.query, pack().text(species.name), _scope_numbers[id]))
             {
                 _results[_count++] = id;
             }
@@ -222,21 +230,31 @@ void App::collect(const Page& p)
         break;
     }
     case View::moves:
-        for(int i = 0; i < _pack.moves.size; ++i)
+    {
+        Table<Id> order = pack().moves_az;
+        switch(p.move_order)
         {
-            const Id id = p.alphabetical ? _pack.moves_az[i] : Id(i);
-            const Move& move = _pack.moves[id];
-            if((p.type < 0 || p.type == move.type) && matches(p.query, _pack.text(move.name)))
+        case MoveOrder::name: break;
+        case MoveOrder::catalog: order = {nullptr, pack().moves.size}; break;
+        case MoveOrder::tm: order = pack().tm_moves; break;
+        case MoveOrder::hm: order = pack().hm_moves; break;
+        }
+        for(int i = 0; i < order.size; ++i)
+        {
+            const Id id = order.data ? order[i] : Id(i);
+            const Move& move = pack().moves[id];
+            if((p.type < 0 || p.type == move.type) && matches(p.query, pack().text(move.name)))
             {
                 _results[_count++] = id;
             }
         }
         break;
+    }
     case View::locations:
-        for(int i = 0; i < _pack.areas.size; ++i)
+        for(int i = 0; i < pack().areas.size; ++i)
         {
-            const Area& area = _pack.areas[i];
-            if(matches(p.query, _pack.text(area.name)) || matches(p.query, _pack.text(area.parent)))
+            const Area& area = pack().areas[i];
+            if(matches(p.query, pack().text(area.name)) || matches(p.query, pack().text(area.parent)))
             {
                 _results[_count++] = Id(i);
             }
@@ -248,15 +266,15 @@ void App::collect(const Page& p)
     case View::pokemon:
         if(p.tab == 1)
         {
-            const Range range = _pack.species[p.id].learns;
+            const Range range = pack().species[p.id].learns;
             for(int i = range.first; i < range.first + range.count; ++i)
             {
-                if(learn_group(_pack.learns[i].method, p.scope)) { _results[_count++] = Id(i); }
+                if(learn_group(pack().learns[i].method, p.scope)) { _results[_count++] = Id(i); }
             }
         }
         if(p.tab == 3)
         {
-            const Species& species = _pack.species[p.id];
+            const Species& species = pack().species[p.id];
             grouped_types(-1, species.types[0], species.types[1]);
         }
         break;
@@ -269,19 +287,21 @@ int App::count(const Page& p)
 {
     switch(p.view)
     {
-    case View::home: return 5;
-    case View::filter: return _pack.types.size + 1;
+    case View::home: return _packs.size > 1 ? 6 : 5;
+    case View::games: return _packs.size;
+    case View::filter: return pack().types.size + 1;
+    case View::move_sort: return move_order_count;
     case View::dex: case View::moves: case View::locations: case View::types: return _count;
-    case View::move: return p.tab ? _pack.moves[p.id].learners.count : 0;
-    case View::area: return _pack.areas[p.id].methods.count;
-    case View::method: return _pack.methods[p.id].encounters.count;
+    case View::move: return p.tab ? pack().moves[p.id].learners.count : 0;
+    case View::area: return pack().areas[p.id].methods.count;
+    case View::method: return pack().methods[p.id].encounters.count;
     case View::encounter: return 2;
     case View::pokemon:
         switch(p.tab)
         {
         case 1: case 3: return _count;
-        case 2: return _pack.species[p.id].evolutions.count;
-        case 4: return _pack.species[p.id].encounters.count;
+        case 2: return pack().species[p.id].evolutions.count;
+        case 4: return pack().species[p.id].encounters.count;
         default: return 0;
         }
     default: return 0;
@@ -306,8 +326,18 @@ void App::open(View view, Id id)
     Page next;
     next.view = view;
     next.id = id;
-    next.alphabetical = view == View::moves;
     _pages[++_depth] = next;
+}
+
+void App::select_game(int index)
+{
+    _game = index;
+    _pack = _packs[index];
+    for(Page& entry : _pages) { entry = {}; }
+    for(Id& result : _results) { result = none; }
+    for(Id& number : _scope_numbers) { number = 0; }
+    for(auto& multiplier : _multipliers) { multiplier = 0; }
+    _depth = _count = 0;
 }
 
 void App::activate(Page& p)
@@ -316,9 +346,25 @@ void App::activate(Page& p)
     const Row item = row(p, p.selection);
     switch(p.view)
     {
-    case View::home: open(destinations[p.selection]); break;
+    case View::home:
+        open(destinations[p.selection]);
+        if(!_stack_full && page().view == View::games) { jump(page(), _game, count(page())); }
+        break;
+    case View::games: select_game(p.selection); break;
     case View::dex: open(View::pokemon, item.id); break;
     case View::moves: open(View::move, item.id); break;
+    case View::move_sort:
+    {
+        Page& moves = _pages[_depth - 1];
+        const auto order = static_cast<MoveOrder>(p.selection);
+        if(moves.move_order != order)
+        {
+            moves.move_order = order;
+            moves.selection = moves.top = 0;
+        }
+        --_depth;
+        break;
+    }
     case View::locations: open(View::area, item.id); break;
     case View::area: open(View::method, item.id); break;
     case View::method: open(View::encounter, item.id); break;
@@ -395,13 +441,13 @@ void App::filter(Button button)
 void App::shift_family(int delta)
 {
     Page& p = page();
-    const Range family = _pack.species[p.id].family;
+    const Range family = pack().species[p.id].family;
     if(family.count <= 1) { return; }
     for(int i = 0; i < family.count; ++i)
     {
-        if(_pack.families[family.first + i] == p.id)
+        if(pack().families[family.first + i] == p.id)
         {
-            p.id = _pack.families[family.first + (i + delta + family.count) % family.count];
+            p.id = pack().families[family.first + (i + delta + family.count) % family.count];
             p.selection = p.top = 0;
             return;
         }
@@ -431,11 +477,18 @@ void App::press(Button button)
         }
         if(button == Button::left && p.view == View::dex)
         {
-            p.scope = (p.scope + 1) % _pack.dexes.size;
+            p.scope = (p.scope + 1) % pack().dexes.size;
             p.selection = p.top = 0;
             return;
         }
-        if(button == Button::right && p.view != View::locations)
+        if(button == Button::right && p.view == View::moves)
+        {
+            const int selected_order = static_cast<int>(p.move_order);
+            open(View::move_sort);
+            if(!_stack_full) { page().selection = selected_order; }
+            return;
+        }
+        if(button == Button::right && p.view == View::dex)
         {
             p.alphabetical = !p.alphabetical;
             p.selection = p.top = 0;
@@ -447,7 +500,7 @@ void App::press(Button button)
         if(button == Button::left || button == Button::right)
         {
             const int delta = button == Button::left ? -1 : 1;
-            p.id = Id((p.id + delta + _pack.types.size) % _pack.types.size);
+            p.id = Id((p.id + delta + pack().types.size) % pack().types.size);
             p.selection = p.top = 0;
             return;
         }
@@ -502,58 +555,68 @@ Row App::row(Page& p, int index)
     const auto species_label = [&](Id id, int dex)
     {
         output.id = id;
-        title.dex_number(dex).add(_pack.text(_pack.species[id].name));
+        title.dex_number(dex).add(pack().text(pack().species[id].name));
     };
     switch(p.view)
     {
     case View::home: title.add(home_names[index]); break;
-    case View::filter: title.add(index ? _pack.text(_pack.types[index - 1]) : "All types"); break;
+    case View::games:
+    {
+        const Pack& entry = *_packs[index];
+        title.add(entry.text(entry.game.label));
+        if(entry.game.generation) { right.add("Gen ").number(entry.game.generation); }
+        if(index == _game) { output.ink = accent; }
+        break;
+    }
+    case View::filter: title.add(index ? pack().text(pack().types[index - 1]) : "All types"); break;
+    case View::move_sort: title.add(move_order_labels[index]); break;
     case View::dex:
     {
         Id id = _results[index];
         species_label(id, _scope_numbers[id]);
-        right.add(_pack.text(_pack.types[_pack.species[id].types[0]]));
+        right.add(pack().text(pack().types[pack().species[id].types[0]]));
         break;
     }
     case View::moves:
     {
         output.id = _results[index];
-        const Move& move = _pack.moves[output.id];
-        title.add(_pack.text(move.name));
-        right.add(move.type == no_type ? "Varies/?" : _pack.text(_pack.types[move.type]));
+        const Move& move = pack().moves[output.id];
+        if(p.move_order == MoveOrder::tm) { title.machine(move.machine).add(' '); }
+        title.add(pack().text(move.name));
+        right.add(move.type == no_type ? "Varies/?" : pack().text(pack().types[move.type]));
         break;
     }
     case View::locations:
         output.id = _results[index];
-        title.add(_pack.text(_pack.areas[output.id].name));
+        title.add(pack().text(pack().areas[output.id].name));
         break;
     case View::area:
-        output.id = Id(_pack.areas[p.id].methods.first + index);
-        title.add(_pack.text(_pack.methods[output.id].name));
-        right.number(_pack.methods[output.id].encounters.count);
+        output.id = Id(pack().areas[p.id].methods.first + index);
+        title.add(pack().text(pack().methods[output.id].name));
+        right.number(pack().methods[output.id].encounters.count);
         break;
     case View::method:
     {
-        output.id = Id(_pack.methods[p.id].encounters.first + index);
-        const Encounter& encounter = _pack.encounters[output.id];
-        title.add(_pack.text(_pack.species[encounter.species].name));
+        output.id = Id(pack().methods[p.id].encounters.first + index);
+        const Encounter& encounter = pack().encounters[output.id];
+        title.add(pack().text(pack().species[encounter.species].name));
         right.levels(encounter.low, encounter.high);
         break;
     }
     case View::encounter:
     {
-        const Encounter& encounter = _pack.encounters[p.id];
+        const Encounter& encounter = pack().encounters[p.id];
         if(!index) { species_label(encounter.species, number(encounter.species)); }
         else
         {
             output.id = encounter.area;
-            title.add(_pack.text(_pack.areas[encounter.area].name));
+            title.add(pack().text(pack().areas[encounter.area].name));
         }
         break;
     }
     case View::move:
     {
-        const Learner& learner = _pack.learners[_pack.moves[p.id].learners.first + index];
+        const Learner& learner = pack().learners[pack().moves[p.id].learners.first + index];
         species_label(learner.species, number(learner.species));
         constexpr const char* marks[] = {"L", "T", "H", "U", "E"};
         for(int i = 0; i < 5; ++i)
@@ -565,35 +628,38 @@ Row App::row(Page& p, int index)
     case View::pokemon:
         if(p.tab == 1)
         {
-            const Learn& learn = _pack.learns[_results[index]];
+            const Learn& learn = pack().learns[_results[index]];
             output.id = learn.move;
-            title.add(_pack.text(_pack.moves[output.id].name));
+            title.add(pack().text(pack().moves[output.id].name));
             if(learn.method == level_up && learn.value > 1) { right.levels(learn.value, learn.value); }
             else
             {
-                right.add(methods[learn.method]);
-                if(learn.method == tm || learn.method == hm) { right.number(learn.value, 2); }
+                if(learn.method == tm || learn.method == hm)
+                {
+                    right.machine(learn.value + (learn.method == hm ? hm_offset : 0));
+                }
+                else { right.add(methods[learn.method]); }
             }
         }
         if(p.tab == 2)
         {
-            const Evolution& evolution = _pack.evolutions[_pack.species[p.id].evolutions.first + index];
+            const Evolution& evolution = pack().evolutions[pack().species[p.id].evolutions.first + index];
             output.id = evolution.target;
-            title.add(_pack.text(_pack.species[evolution.target].name));
+            title.add(pack().text(pack().species[evolution.target].name));
             right.add(evolution.incoming ? "From" : "To");
         }
         if(p.tab == 4)
         {
-            output.id = _pack.species_encounters[_pack.species[p.id].encounters.first + index];
-            const Encounter& encounter = _pack.encounters[output.id];
-            title.add(_pack.text(_pack.areas[encounter.area].name));
+            output.id = pack().species_encounters[pack().species[p.id].encounters.first + index];
+            const Encounter& encounter = pack().encounters[output.id];
+            title.add(pack().text(pack().areas[encounter.area].name));
         }
         if(p.tab != 3) { break; }
         [[fallthrough]];
     case View::types:
     {
         const int factor = _multipliers[index];
-        title.add(_pack.text(_pack.types[_results[index]]));
+        title.add(pack().text(pack().types[_results[index]]));
         right.multiplier(factor);
         output.ink = factor > 4 ? warning : factor < 4 ? accent : body;
         break;
@@ -614,35 +680,35 @@ void App::header(Frame& frame, Page& p)
     {
     case View::home:
         heading.add("MinPoke");
-        subtitle.add("FireRed field guide");
+        subtitle.add(pack().text(pack().game.label)).add(" field guide");
         hint = "D-pad Browse       A Open";
         break;
     case View::dex:
         heading.add("Pok\x81" "dex");
-        subtitle.add(_pack.text(_pack.dexes[p.scope].name)).add(p.alphabetical ? " / A-Z" : " / Number");
-        if(p.type >= 0) { subtitle.add(" / ").add(_pack.text(_pack.types[p.type])); }
+        subtitle.add(pack().text(pack().dexes[p.scope].name)).add(p.alphabetical ? " / A-Z" : " / Number");
+        if(p.type >= 0) { subtitle.add(" / ").add(pack().text(pack().types[p.type])); }
         hint = "A Open  B Back  L/R Page";
         break;
     case View::moves:
         heading.add("Moves");
-        subtitle.add(p.alphabetical ? "A-Z" : "Catalog order");
-        if(p.type >= 0) { subtitle.add(" / ").add(_pack.text(_pack.types[p.type])); }
+        subtitle.add(move_order_labels[static_cast<int>(p.move_order)]);
+        if(p.type >= 0) { subtitle.add(" / ").add(pack().text(pack().types[p.type])); }
         hint = "A Open  B Back  L/R Page";
         break;
     case View::locations:
         heading.add("Locations");
-        subtitle.add("FireRed areas");
+        subtitle.add("Encounter areas");
         hint = "A Open  B Back  L/R Page";
         break;
     case View::types:
         heading.add("Type Matchups");
-        subtitle.add(p.tab ? "Defense / " : "Offense / ").add(_pack.text(_pack.types[p.id]));
+        subtitle.add(p.tab ? "Defense / " : "Offense / ").add(pack().text(pack().types[p.id]));
         hint = "</> Type  A View  L/R Page";
         break;
     case View::pokemon:
     {
-        const Species& species = _pack.species[p.id];
-        heading.dex_number(number(p.id)).add(_pack.text(species.name));
+        const Species& species = pack().species[p.id];
+        heading.dex_number(number(p.id)).add(pack().text(species.name));
         subtitle.add(tabs[p.tab]);
         if(p.tab == 1) { subtitle.add(" / ").add(learn_groups[p.scope]); }
         if(p.tab == 3) { subtitle.add(" / Type only"); }
@@ -652,28 +718,38 @@ void App::header(Frame& frame, Page& p)
         break;
     }
     case View::move:
-        heading.add(_pack.text(_pack.moves[p.id].name));
-        subtitle.add(p.tab ? "Known compatible species" : "FireRed move data");
+        heading.add(pack().text(pack().moves[p.id].name));
+        subtitle.add(p.tab ? "Known compatible species" : "Move data");
         hint = p.tab ? "A Species </> Info L/R Page" : "</> Learners      B Back";
         break;
     case View::area:
     {
-        const Area& area = _pack.areas[p.id];
-        heading.add(_pack.text(area.name));
-        subtitle.add(area.parent ? _pack.text(area.parent) : "Encounter methods");
+        const Area& area = pack().areas[p.id];
+        heading.add(pack().text(area.name));
+        subtitle.add(area.parent ? pack().text(area.parent) : "Encounter methods");
         break;
     }
     case View::method:
     {
-        const Encounter& encounter = _pack.encounters[_pack.methods[p.id].encounters.first];
-        heading.add(_pack.text(_pack.methods[p.id].name));
-        subtitle.add(_pack.text(_pack.areas[encounter.area].name));
+        const Encounter& encounter = pack().encounters[pack().methods[p.id].encounters.first];
+        heading.add(pack().text(pack().methods[p.id].name));
+        subtitle.add(pack().text(pack().areas[encounter.area].name));
         hint = "A Details   L/R Page  B Back";
         break;
     }
     case View::encounter:
         heading.add("Encounter");
-        subtitle.add(_pack.text(_pack.methods[_pack.encounters[p.id].method].name));
+        subtitle.add(pack().text(pack().methods[pack().encounters[p.id].method].name));
+        break;
+    case View::games:
+        heading.add("Switch Game");
+        subtitle.add("Choose an edition");
+        hint = "A Switch            B Cancel";
+        break;
+    case View::move_sort:
+        heading.add("Sort Moves");
+        subtitle.add("TM/HM views: number order");
+        hint = "A Apply             B Cancel";
         break;
     case View::filter:
         heading.add("Filter by type");
@@ -682,7 +758,7 @@ void App::header(Frame& frame, Page& p)
         break;
     case View::help:
         heading.add("Controls");
-        subtitle.add("FireRed field guide");
+        subtitle.add(pack().text(pack().game.label)).add(" field guide");
         hint = "B Back";
         break;
     default: break;
@@ -717,20 +793,20 @@ void App::build_rows(Frame& frame, Page& p)
         const char* empty = "No matches";
         if(p.view == View::types || (p.view == View::pokemon && p.tab == 3)) { empty = "Type chart unavailable"; }
         if(p.view == View::move) { empty = "No verified learners"; }
-        if(p.view == View::moves && !_pack.moves.size) { empty = "Move catalog unavailable"; }
-        if(p.view == View::locations && !_pack.areas.size) { empty = "Encounter data unavailable"; }
+        if(p.view == View::moves && !pack().moves.size) { empty = "Move catalog unavailable"; }
+        if(p.view == View::locations && !pack().areas.size) { empty = "Encounter data unavailable"; }
         if(p.view == View::pokemon)
         {
-            const Species& species = _pack.species[p.id];
+            const Species& species = pack().species[p.id];
             if(p.tab == 1)
             {
-                empty = p.scope <= 1 && species.learn_note ? _pack.text(species.learn_note) : "No moves in this view";
+                empty = p.scope <= 1 && species.learn_note ? pack().text(species.learn_note) : "No moves in this view";
             }
             if(p.tab == 2) { empty = "No known evolution links"; }
             if(p.tab == 4)
             {
-                const Text reason = _pack.unavailable[p.id];
-                empty = reason ? _pack.text(reason) : "No verified locations";
+                const Text reason = pack().unavailable[p.id];
+                empty = reason ? pack().text(reason) : "No verified locations";
             }
         }
         wrapped(frame, 6, empty, muted);
@@ -775,7 +851,7 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.top) { frame.put(15, 26, "^", accent); }
     if(p.top + visible < total) { frame.put(15, 28, "v", accent); }
     frame.put(15, 1, summary, muted, 24);
-    if(p.view == View::types) { frame.put(17, 1, "Type only / Gen III", muted); }
+    if(p.view == View::types) { frame.put(17, 1, "Type only", muted); }
     if(p.view == View::pokemon && p.tab == 1)
     {
         frame.put(16, 1, "Start: change learn method", muted);
@@ -783,46 +859,45 @@ void App::build_rows(Frame& frame, Page& p)
     }
     if(p.view == View::pokemon && p.tab == 2)
     {
-        const Evolution& e = _pack.evolutions[_pack.species[p.id].evolutions.first + p.selection];
+        const Evolution& e = pack().evolutions[pack().species[p.id].evolutions.first + p.selection];
         char details[110];
         Line label(details, sizeof(details));
-        label.add(_pack.text(e.method));
-        if(e.extra) { label.add(" / ").add(_pack.text(e.extra)); }
-        if(e.availability) { label.add(" / ").add(_pack.text(e.availability)); }
+        label.add(pack().text(e.method));
+        if(e.extra) { label.add(" / ").add(pack().text(e.extra)); }
+        if(e.availability) { label.add(" / ").add(pack().text(e.availability)); }
         wrapped(frame, 16, details, e.availability ? warning : accent, 3);
     }
     if(p.view == View::pokemon && p.tab == 4)
     {
-        Id id = _pack.species_encounters[_pack.species[p.id].encounters.first + p.selection];
-        const Encounter& e = _pack.encounters[id];
-        wrapped(frame, 16, _pack.text(_pack.areas[e.area].name), accent);
-        frame.put(18, 1, _pack.text(_pack.methods[e.method].name), muted);
+        Id id = pack().species_encounters[pack().species[p.id].encounters.first + p.selection];
+        const Encounter& e = pack().encounters[id];
+        wrapped(frame, 16, pack().text(pack().areas[e.area].name), accent);
+        frame.put(18, 1, pack().text(pack().methods[e.method].name), muted);
     }
     if(p.view == View::move)
     {
         frame.put(16, 1, "L Level T TM H HM U Tutor", muted);
         frame.put(17, 1, "E Egg / known entries only", muted);
     }
-    if(p.view == View::area && _pack.areas[p.id].access)
+    if(p.view == View::area && pack().areas[p.id].access)
     {
-        wrapped(frame, 16, _pack.text(_pack.areas[p.id].access), warning);
+        wrapped(frame, 16, pack().text(pack().areas[p.id].access), warning);
     }
     if(p.view == View::locations)
     {
-        const Area& area = _pack.areas[_results[p.selection]];
-        wrapped(frame, 16, _pack.text(area.name), accent);
-
+        const Area& area = pack().areas[_results[p.selection]];
+        wrapped(frame, 16, pack().text(area.name), accent);
     }
     if(p.view == View::method)
     {
-        const Encounter& e = _pack.encounters[_pack.methods[p.id].encounters.first + p.selection];
+        const Encounter& e = pack().encounters[pack().methods[p.id].encounters.first + p.selection];
         char rate[32];
         if(e.chance)
         {
             Line(rate, sizeof(rate)).number(e.chance).add("% of method encounters");
             frame.put(17, 1, rate, accent);
         }
-        if(e.condition) { wrapped(frame, 16, _pack.text(e.condition), muted); }
+        if(e.condition) { wrapped(frame, 16, pack().text(e.condition), muted); }
     }
 }
 
@@ -833,9 +908,10 @@ void App::help(Frame& frame)
         "", "Start       Find in lists", "Select      Type filter",
         "Search A    Add character", "Select      Delete character", "L           Clear query",
         "B/Start/R   View results", "", "Species </> Tabs", "L/R         Evolution family",
-        "Start       Learn method", "", "Exit from the emulator menu.",
+        "Start       Learn method", "Home        Switch Game", "Exit from the emulator menu.",
     };
-    for(int i = 0; i < 14; ++i) { frame.put(4 + i, 1, help_lines[i], body); }
+    const int controls = _packs.size > 1 ? 15 : 14;
+    for(int i = 0; i < controls; ++i) { frame.put(4 + i, 1, help_lines[i], body); }
     frame.put(18, 1, help_lines[15], body);
 }
 
@@ -870,30 +946,37 @@ void App::draw(Frame& frame)
         frame.fill(i, (i == 0 || i == 1) ? banner : i == 19 ? footer : body);
     }
     Page& p = page();
+    if(p.view != View::home)
+    {
+        const char* game_label = pack().text(pack().game.label);
+        frame.put(0, 29 - length(game_label), game_label, banner);
+    }
     if(p.view == View::search) { keyboard(frame); return; }
     header(frame, p);
     if(p.view == View::help) { help(frame); return; }
     if(p.view == View::pokemon && !p.tab)
     {
-        const Species& species = _pack.species[p.id];
+        const Species& species = pack().species[p.id];
         char label[30];
         Line type(label, sizeof(label));
-        type.add(_pack.text(_pack.types[species.types[0]]));
-        if(species.types[1] != no_type) { type.add(" / ").add(_pack.text(_pack.types[species.types[1]])); }
+        type.add(pack().text(pack().types[species.types[0]]));
+        if(species.types[1] != no_type) { type.add(" / ").add(pack().text(pack().types[species.types[1]])); }
         frame.put(4, 1, label, accent);
-        if(species.form) { wrapped(frame, 5, _pack.text(species.form), muted); }
+        if(species.form) { wrapped(frame, 5, pack().text(species.form), muted); }
         constexpr const char* labels[] = {"HP", "Attack", "Defense", "Sp. Attack", "Sp. Defense", "Speed"};
         if(species.stats[0])
         {
-            for(int i = 0; i < 6; ++i)
+            const bool single_special = pack().game.stats == StatLayout::single_special;
+            for(int i = 0; i < (single_special ? 5 : 6); ++i)
             {
+                const int stat = single_special && i == 4 ? 5 : i;
                 const int y = 7 + i;
                 const Ink ink = i % 2 ? stripe : body;
                 frame.fill(y, ink);
-                frame.put(y, 1, labels[i], ink);
-                Line(label, sizeof(label)).number(species.stats[i]);
+                frame.put(y, 1, single_special && i == 3 ? "Special" : labels[stat], ink);
+                Line(label, sizeof(label)).number(species.stats[stat]);
                 frame.put(y, 13, label, ink);
-                const int blocks = (species.stats[i] + 14) / 15;
+                const int blocks = (species.stats[stat] + 14) / 15;
                 for(int j = 0; j < blocks && j < 12; ++j) { frame.put(y, 17 + j, "=", ink); }
             }
         }
@@ -903,10 +986,10 @@ void App::draw(Frame& frame)
     }
     if(p.view == View::move && !p.tab)
     {
-        const Move& move = _pack.moves[p.id];
+        const Move& move = pack().moves[p.id];
         char buffer[8];
         frame.put(5, 1, "Type", muted);
-        frame.put(5, 13, move.type != no_type ? _pack.text(_pack.types[move.type]) :
+        frame.put(5, 13, move.type != no_type ? pack().text(pack().types[move.type]) :
                   (move.category == varies ? "Variable" : "???"), accent);
         frame.put(7, 1, "Category", muted);
         frame.put(7, 13, categories[move.category], body);
@@ -917,7 +1000,16 @@ void App::draw(Frame& frame)
         if(move.accuracy_kind == numeric) { frame.put(11, 13 + length(buffer), "%", body); }
         frame.put(13, 1, "PP", muted);
         frame.put(13, 13, value_label(move.pp, move.pp ? numeric : missing, buffer), body);
-        frame.put(16, 1, "Generation III type split", accent);
+        if(move.machine)
+        {
+            frame.put(15, 1, "Machine", muted);
+            Line(buffer, sizeof(buffer)).machine(move.machine);
+            frame.put(15, 13, buffer, accent);
+        }
+        if(pack().game.move_split == MoveSplit::by_type)
+        {
+            frame.put(17, 1, "Category follows type", accent);
+        }
         return;
     }
     collect(p);
@@ -925,16 +1017,16 @@ void App::draw(Frame& frame)
     build_rows(frame, p);
     if(p.view == View::encounter)
     {
-        const Encounter& encounter = _pack.encounters[p.id];
-        const Area& area = _pack.areas[encounter.area];
+        const Encounter& encounter = pack().encounters[p.id];
+        const Area& area = pack().areas[encounter.area];
         char label[29];
         Line line(label, sizeof(label));
         line.levels(encounter.low, encounter.high);
         if(encounter.chance) { line.add(" / ").number(encounter.chance).add("% of method"); }
         frame.put(8, 1, label, accent);
-        if(encounter.condition) { wrapped(frame, 10, _pack.text(encounter.condition), muted); }
-        if(area.access) { wrapped(frame, 12, _pack.text(area.access), warning); }
-        frame.put(17, 1, "FireRed / known encounter", muted);
+        if(encounter.condition) { wrapped(frame, 10, pack().text(encounter.condition), muted); }
+        if(area.access) { wrapped(frame, 12, pack().text(area.access), warning); }
+        frame.put(17, 1, "Known encounter", muted);
     }
 }
 }

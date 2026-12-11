@@ -1,4 +1,4 @@
-# FireRed release candidate
+# Generation III release candidate
 
 ## Install or update
 
@@ -12,12 +12,12 @@ If the launcher cannot find the ROM, check the folder tag or GBA shelf and extra
 
 The [GBA workflow](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) builds and checks the candidate on the PR. The candidate version in `CANDIDATE.txt` identifies the source revision. `MinPoke-candidate.zip.sha256` verifies the ZIP and `SHA256SUMS` inside it verifies the ROM. The package contains exact linked section sizes, source, licenses, and install instructions. See the [candidate regression results](RELEASE-TESTS.md) and [native screenshots](RELEASE-SCREENSHOTS.md).
 
-`SOURCE.tar.gz` contains MinPoke and the pinned Butano engine source in separate directories. From the extracted `minpoke` directory, use the pinned devkitARM environment documented in [README](../README.md), run `python3 scripts/compile_guide.py`, then run `make -C gba LIBBUTANO="$PWD/../butano/butano" -j2`. The original Python importers and the FireRed data used for the build are included.
+`SOURCE.tar.gz` contains MinPoke and the pinned Butano engine source in separate directories. From the extracted `minpoke` directory, use the pinned devkitARM environment documented in [README](../README.md), run `python3 scripts/compile_guide.py`, then run `make -C gba LIBBUTANO="$PWD/../butano/butano" -j2`. The source bundle includes the Python importers and all five edition packs used in the build.
 
 Before publishing, review the device checklist, record model and firmware/core for each result, confirm the release version with the owner, then publish the approved candidate archive and its checksum with the release notes. The CI workflow produces review artifacts. The owner chooses the final version and whether to tag and publish.
 
 ## Coverage
 
-This candidate includes the English FireRed Pokédex, level-up/evolution information, a Generation III type chart, move compatibility, and known encounter lookups. Catalog membership is separate from catchability. Item/TM locations, artwork and other games are deferred. [Data sources and limits](FIRERED-DATA.md)
+One ROM covers English FireRed, LeafGreen, Ruby, Sapphire and Emerald. Use **Switch Game** on Home to change editions. The guide includes each edition's regional and National Pokédex, type chart, move compatibility and known encounters. Catalog membership is separate from catchability. See the data notes for remaining coverage gaps. [Data sources and limits](FIRERED-DATA.md)
 
 MinPoke is an independent guide and has no affiliation with the Pokémon rights holders. [License and dependencies](REFERENCES.md)

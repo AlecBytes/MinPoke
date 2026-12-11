@@ -8,6 +8,7 @@ using Id = std::uint16_t;
 using Text = std::uint16_t;
 inline constexpr Id none = 65535;
 inline constexpr std::uint8_t no_type = 255;
+inline constexpr int hm_offset = 100;
 
 struct Range { Id first, count; };
 
@@ -32,6 +33,7 @@ struct Move
 {
     Text name;
     std::uint8_t type, category, pp, power, accuracy, power_kind, accuracy_kind;
+    std::uint8_t machine;  // Zero if unknown, TM number, or HM number plus hm_offset.
     Range learners;
 };
 struct Learn { Id move; std::uint8_t method, value; };
@@ -47,16 +49,26 @@ struct Encounter
     Text condition;
     std::uint8_t low, high, chance;
 };
+enum class StatLayout : std::uint8_t { split_special, single_special };
+enum class MoveSplit : std::uint8_t { unspecified, by_type, by_move };
+struct Game
+{
+    Text id, label, version, language, revision;
+    std::uint8_t generation;
+    StatLayout stats;
+    MoveSplit move_split;
+};
+
 struct Pack
 {
     const char* strings;
-    Text name;
+    Game game;
     Table<Species> species;
     Table<Move> moves;
     Table<Learn> learns;
     Table<Learner> learners;
     Table<Evolution> evolutions;
-    Table<Id> families, species_encounters, species_az, moves_az;
+    Table<Id> families, species_encounters, species_az, moves_az, tm_moves, hm_moves;
     Table<Text> types;
     const std::uint8_t* effectiveness;
     Table<Dex> dexes;

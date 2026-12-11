@@ -46,3 +46,39 @@ To regenerate, save the additional files named in `scripts/firered-guide-inputs.
 python3 scripts/import_firered_guide.py --source .work/pokeapi --extra .work/pokeapi-gba --reference .work/firered-upstream
 python3 scripts/compile_guide.py
 ```
+
+## Generation III expansion audit
+
+`scripts/audit_gen3.py` checks pinned PokéAPI inputs and independent references. All 202 Hoenn Dex slots agree with the Ruby/Sapphire and Emerald tables. The wild audit compares the species, level bounds and slot weights of each CSV area and method with reference fingerprints for the selected edition. Equal fingerprints can occur at multiple locations, so map identity and access conditions require separate checks.
+
+| Edition | CSV tables with matching fingerprints | CSV tables with unmatched fingerprints | Reference map and method tables |
+| --- | ---: | ---: | ---: |
+| FireRed | 315 | 0 | 327 |
+| LeafGreen | 315 | 0 | 327 |
+| Ruby | 258 | 1 | 283 |
+| Sapphire | 258 | 1 | 283 |
+| Emerald | 270 | 1 | 315 |
+
+Mirage Island (CSV area 1223) accounts for all three unmatched Hoenn fingerprints. The CSV combines Wynaut into one level 5–50 row with 100% of land slots. The Ruby, Sapphire and Emerald references each distribute that same share across ten distinct levels, from 5 to 50 in increments of 5. The Route 130 scripts gate the island layout on Mirage Island being present. Use the reference slots for import and retain the island access condition. The audit counts use the references' map tables, so Emerald's separately defined Battle Pyramid and Battle Pike encounter groups are outside these counts. Edition-specific acquisitions, availability and access still need separate data and checks. [Pinned reference files](../scripts/gen3-reference.json)
+
+## Five-edition import
+
+Run `scripts/import_gen3.py` to regenerate LeafGreen, Ruby, Sapphire and Emerald. The script uses the existing PokéAPI and encounter CSV locks and independently SHA-256-pinned reference text files. The reference supplies edition stats, level-up and evolution tables and battle move values. Only extracted facts and short display labels are included. FireRed retains its existing importer and independent verifier. [Reference input hashes](../scripts/gen3-import-inputs.json)
+
+```sh
+python scripts/import_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba \
+  --pokefirered .work/firered-upstream --pokeruby .work/pokeruby \
+  --pokeemerald .work/pokeemerald --output data
+```
+
+| Edition | Regional / National entries | Moves and machines | Verified CSV trades | Matched wild area and method tables after corrections |
+| --- | --- | --- | ---: | ---: |
+| FireRed | Kanto 151 / 386 | 354 moves, 50 TMs, 8 HM compatibility entries | 9 | 315 |
+| LeafGreen | Kanto 151 / 386 | 354 moves, 50 TMs, 8 HM compatibility entries | 9 | 315 |
+| Ruby | Hoenn 202 / 386 | 354 moves, 50 TMs, 8 HMs | 3 | 261 |
+| Sapphire | Hoenn 202 / 386 | 354 moves, 50 TMs, 8 HMs | 3 | 261 |
+| Emerald | Hoenn 202 / 386 | 354 moves, 50 TMs, 8 HMs | 4 | 273 |
+
+The Hoenn totals include the recovered Mirage Island slots and two underwater tables per edition matched with the independent dive-area data. The guide also imports gifts, fossils, static encounters, roamers, and selected access conditions from the edition-specific CSVs. Where those sources omit a verified acquisition route, the UI shows **No verified locations**. The pack records selected exclusives separately. Matching a wild fingerprint does not independently verify the name, access or occurrence rate of its area. Rotating Altering Cave tables, Battle Frontier facility encounters, full external event distribution history, and item/TM acquisition locations remain outside this import.
+
+Deoxys has the Attack, Defense, Normal, Normal and Speed formes in the order shown above. FireRed, LeafGreen and Emerald include level 30 Deoxys at Birth Island and label the AuroraTicket event requirement. Ruby and Sapphire show the trade requirement. In English Emerald, Mew is marked as an event trade because the Old Sea Map distribution was limited to Japanese Emerald. [Birth Island encounter script](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/BirthIsland_Exterior/scripts.inc) [AuroraTicket](https://bulbapedia.bulbagarden.net/wiki/AuroraTicket) [Old Sea Map](https://bulbapedia.bulbagarden.net/wiki/Old_Sea_Chart)

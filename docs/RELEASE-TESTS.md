@@ -1,4 +1,6 @@
-# FireRed release-candidate verification
+# Release-candidate verification
+
+## Historical FireRed candidate
 
 The release-candidate ROM is **300,468 bytes**, SHA-256 `214160b98a17dd855fbe204f5b87adfe9443222d02933d72c8029316f6f0ccc3`. Butano 21.10.1 and devkitARM GCC 16.1.0 built it from a clean checkout twice with byte-for-byte matching ROMs. The ELF allocates 30,772 bytes of EWRAM and 10,836 bytes of IWRAM. The guide uses 27,136 bytes of background VRAM and 32 bytes of palette RAM.
 

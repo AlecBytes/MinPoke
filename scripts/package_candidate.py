@@ -70,6 +70,9 @@ def verify_candidate(output, revision, rom_hash):
                 required = {"minpoke/gba/src/main.cpp", "minpoke/LICENSE",
                             "minpoke/scripts/compile_guide.py", "minpoke/data/firered/guide.json",
                             "butano/butano/include/bn_core.h", "butano/LICENSE"}
+                for edition in ("firered", "leafgreen", "ruby", "sapphire", "emerald"):
+                    required.update(f"minpoke/data/{edition}/{name}.json"
+                                    for name in ("manifest", "pokemon", "details", "guide"))
                 for member in source:
                     required.discard(member.name)
                 if required:

@@ -1,4 +1,5 @@
 {
+  "data/maps/BirthIsland_Exterior/scripts.inc": "04f37aed5bbf5fa74a85151f9887397dbdc46b19d3e8679ac10bb8c774258b08",
   "include/constants/moves.h": "79d5b93423006c25e6ee47355b15f403b2534616fd6b638e1755e5886d378194",
   "src/battle_main.c": "c290d325761d68c059f02dc21cc6178d4bbefa0d06ffddc8879341c090d37928",
   "src/data/battle_moves.h": "54e08c749547afaf73eb2f1e4f4e3023f4d8e186d2f608c29bd6419c291b5384",

@@ -1,0 +1,7 @@
+{
+  "firered": {"repo":"pokefirered","revision":"ce6406d8c2eaf46d543c8a2606de0c3cb1951982","suffix":"FireRed","sha256":"a6399199987e1bdf8502e9bfdcfc9d8ad57d74df206d22ba20f020492bd3bf7c"},
+  "leafgreen": {"repo":"pokefirered","revision":"ce6406d8c2eaf46d543c8a2606de0c3cb1951982","suffix":"LeafGreen","sha256":"a6399199987e1bdf8502e9bfdcfc9d8ad57d74df206d22ba20f020492bd3bf7c"},
+  "ruby": {"repo":"pokeruby","revision":"5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f","suffix":"Ruby","dex_file":"include/constants/species.h","dex_sha256":"8bd738de39d592880db998d39656e3a425243458a99873fd6cea8c6b4aa19ad2","sha256":"c1469479e584e0359563c35bea4b63588e409e2855410b9499bff03ad6cf12e7"},
+  "sapphire": {"repo":"pokeruby","revision":"5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f","suffix":"Sapphire","sha256":"c1469479e584e0359563c35bea4b63588e409e2855410b9499bff03ad6cf12e7"},
+  "emerald": {"repo":"pokeemerald","revision":"6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516","suffix":null,"dex_file":"include/constants/pokedex.h","dex_sha256":"12152fa83b815c4f697cc597e2e07f1d001f97b55e280ce9e978ec043a83863e","sha256":"b53bc396f37ef900b585241911acff9c416571ef083fa8b724f4a0563a06769a"}
+}
