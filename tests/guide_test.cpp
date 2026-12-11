@@ -101,6 +101,27 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(combined_multiplier(pack, type("Grass"), type("Steel"), type("Flying")) == 1);
     assert(move("Bite").category == special);
     assert(move("Shadow Ball").category == physical);
+    assert(move("Shadow Ball").machine == 30);
+    assert(move("Toxic").machine == 6);
+    assert(move("Surf").machine == hm_offset + 3);
+    assert(!move("Growl").machine);
+    bool filled[hm_offset + 9] = {};
+    for(int i = 0; i < pack.moves.size; ++i)
+    {
+        const int machine = pack.moves[i].machine;
+        if(!machine) { continue; }
+        assert(machine < hm_offset + 9 && !filled[machine]);
+        filled[machine] = true;
+    }
+    assert(pack.tm_moves.size == 50 && pack.hm_moves.size == 8);
+    for(int i = 0; i < pack.tm_moves.size; ++i)
+    {
+        assert(filled[i + 1] && pack.moves[pack.tm_moves[i]].machine == i + 1);
+    }
+    for(int i = 0; i < pack.hm_moves.size; ++i)
+    {
+        assert(filled[hm_offset + i + 1] && pack.moves[pack.hm_moves[i]].machine == hm_offset + i + 1);
+    }
     assert(move("Growl").category == status);
     assert(move("Swift").accuracy_kind == never_miss && move("Swift").power == 60);
     assert(move("Seismic Toss").power_kind == fixed_damage);
@@ -168,6 +189,28 @@ bool learns(Id sid, const Move& target, int method, int value)
     shown(app, "Defense");
     keys(app, {B::b, B::down, B::a});
     shown(app, "Absorb");
+    const auto all_moves = screen(app);
+    keys(app, {B::right});
+    shown(app, "Sort Moves");
+    keys(app, {B::down, B::b});
+    assert(screen(app) == all_moves);
+    keys(app, {B::right, B::down, B::down, B::a});
+    shown(app, "1/50");
+    shown(app, "TM01 Focus Punch");
+    shown(app, "TM02 Dragon Claw");
+    const auto tm_moves = screen(app);
+    keys(app, {B::a});
+    shown(app, "Machine");
+    shown(app, "TM01");
+    keys(app, {B::b});
+    assert(screen(app) == tm_moves);
+    keys(app, {B::right, B::down, B::a});
+    shown(app, "1/8");
+    shown(app, "Cut");
+    assert(screen(app).find("HM01") == std::string::npos);
+    assert(screen(app).find("Focus Punch") == std::string::npos);
+    keys(app, {B::right, B::up, B::up, B::up, B::a});
+    assert(screen(app) == all_moves);
     keys(app, {B::a, B::right, B::down, B::a});
     assert(app.current().view == View::pokemon);
     keys(app, {B::b, B::b, B::b, B::down, B::a, B::a, B::a, B::a});
@@ -178,6 +221,88 @@ bool learns(Id sid, const Move& target, int method, int value)
     keys(app, {B::down, B::a});
     assert(app.current().view == View::area);
 }
+
+#if TEST_FIXTURE == 4
+void test_generation_three()
+{
+    constexpr const char* names[] = {"FireRed", "LeafGreen", "Ruby", "Sapphire", "Emerald"};
+    constexpr const char* forms[] = {"Attack Forme", "Defense Forme", "Normal Forme", "Normal Forme", "Speed Forme"};
+    constexpr int speeds[] = {150, 90, 150, 150, 180};
+    assert(compiled::packs.size == 5 && compiled::default_game == 0);
+    App app(compiled::packs, compiled::default_game);
+    for(int game = 0; game < compiled::packs.size; ++game)
+    {
+        const Pack& edition = *compiled::packs[game];
+        assert(edition.game.generation == 3);
+        assert(std::strcmp(edition.text(edition.game.label), names[game]) == 0);
+        assert(edition.species.size == 386 && edition.moves.size == 354);
+        assert(edition.tm_moves.size == 50 && edition.hm_moves.size == 8);
+        assert(edition.dexes[0].entries.count == (game < 2 ? 151 : 202));
+        assert(edition.dexes[1].entries.count == 386);
+        Id treecko = species("Treecko");
+        Id deoxys = species("Deoxys");
+        assert(edition.numbers[deoxys] == 386);
+        assert(std::strcmp(edition.text(edition.species[deoxys].form), forms[game]) == 0);
+        assert(edition.species[deoxys].stats[5] == speeds[game]);
+        assert(edition.species[deoxys].encounters.count == (game == 2 || game == 3 ? 0 : 1));
+        assert((edition.species[species("Ekans")].encounters.count > 0) == (game == 0));
+        assert((edition.species[species("Zangoose")].encounters.count > 0) == (game == 2));
+        assert((edition.species[species("Seviper")].encounters.count > 0) == (game >= 3));
+        if(game >= 2)
+        {
+            const DexEntry& first = edition.dex_entries[edition.dexes[0].entries.first];
+            assert(first.number == 1 && first.species == treecko);
+        }
+
+        shown(app, names[game]);
+        keys(app, {B::a, B::a});
+        shown(app, game < 2 ? "Bulbasaur" : "Treecko");
+        keys(app, {B::right, B::a});
+        assert(app.current().view == View::move);
+        keys(app, {B::b, B::b, B::b, B::r, B::a});
+        assert(app.current().view == View::games && app.current().selection == game);
+        keys(app, game == 4 ? std::initializer_list<Button>{B::l, B::a}
+                            : std::initializer_list<Button>{B::down, B::a});
+        assert(app.depth() == 0 && app.current().selection == 0);
+    }
+    shown(app, "FireRed field guide");
+}
+#endif
+
+#if TEST_FIXTURE == 3
+void test_switching()
+{
+    App app(compiled::packs, compiled::default_game);
+    assert(compiled::packs.size == 2);
+    shown(app, "FireRed field guide");
+    keys(app, {B::a, B::left, B::right, B::start, B::a, B::b, B::select, B::down, B::a});
+    assert(app.current().scope == 1 && app.current().alphabetical);
+    assert(app.current().query[0] && app.current().type == 0);
+    keys(app, {B::b, B::r, B::a});
+    assert(app.current().view == View::games && app.current().selection == compiled::default_game);
+    shown(app, "Gen 3");
+    shown(app, "Clockwork");
+    const auto picker = screen(app);
+    keys(app, {B::b, B::a});
+    assert(screen(app) == picker);
+
+    keys(app, {B::up, B::a});
+    assert(app.depth() == 0 && app.current().selection == 0);
+    shown(app, "Clockwork field guide");
+    keys(app, {B::a, B::a, B::right, B::right});
+    assert(app.current().view == View::pokemon);
+    shown(app, "Air Spring");
+    keys(app, {B::a});
+    assert(app.current().id == 1);
+    shown(app, "Align three gears");
+    keys(app, {B::b, B::b, B::r, B::a, B::down, B::a});
+    shown(app, "FireRed field guide");
+    keys(app, {B::a});
+    assert(app.current().scope == 0 && !app.current().alphabetical);
+    assert(!app.current().query[0] && app.current().type == -1);
+    shown(app, "Bulbasaur");
+}
+#endif
 
 [[maybe_unused]] void test_fixture()
 {
@@ -204,7 +329,11 @@ bool learns(Id sid, const Move& target, int method, int value)
 
 int main()
 {
-#if TEST_FIXTURE
+#if TEST_FIXTURE == 4
+    test_generation_three();
+#elif TEST_FIXTURE == 3
+    test_switching();
+#elif TEST_FIXTURE
     test_fixture();
 #else
     test_data();

@@ -162,7 +162,7 @@ def png(path, rgb):
                      chunk(b"IDAT", zlib.compress(raster)) + chunk(b"IEND", b""))
 
 
-def run(core, rom, output):
+def run(core, rom, output, multi_game=False):
     emu = Emulator(core, rom)
     font = font_dictionary()
     output.mkdir(parents=True, exist_ok=True)
@@ -237,9 +237,28 @@ def run(core, rom, output):
     press("A", "Right", "R")
     check("Defense", "07-type-chart")
     press("B", "Down", "A")
+    press("Right")
+    check("Sort Moves", "16-move-sort")
+    press("Down", "Down", "A")
+    check("TM01 Focus Punch", "17-tm-only")
+    check("1/50")
     query("SHADOW BALL")
+    check("TM30 Shadow Ball")
     press("A")
     check("Physical", "08-move-details")
+    check("TM30")
+    press("B", "Right", "Down", "A")
+    check("No matches")
+    query("SURF")
+    assert "HM03" not in screen_text(emu.rgb(), font)
+    press("A")
+    check("HM03", "15-hm-number")
+    press("B", "Start", "L", "Start")
+    check("Cut", "18-hm-only")
+    check("1/8")
+    press("Right", "Up", "Up", "Up", "A")
+    query("SHADOW BALL")
+    press("A")
     press("Right", "R")
     check("Known compatible", "09-move-learners")
     press("A", "B", "B", "B", "Down", "A")
@@ -276,8 +295,31 @@ def run(core, rom, output):
     emu = Emulator(core, rom)
     emu.frames(100)
     assert check("MinPoke") == home, "Fresh launch did not restore the same home frame"
+    if multi_game:
+        press("R", "A")
+        check("Switch Game", "19-gen-iii-selector")
+        check("Gen 3")
+        editions = (
+            ("LeafGreen", "Kanto", "Defense Forme"), ("Ruby", "Hoenn", "Normal Forme"),
+            ("Sapphire", "Hoenn", "Normal Forme"), ("Emerald", "Hoenn", "Speed Forme"),
+        )
+        for index, (edition, dex, form) in enumerate(editions, 20):
+            press("Down", "A")
+            check(edition + " field guide")
+            press("A")
+            check(dex)
+            check("Bulbasaur" if dex == "Kanto" else "Treecko")
+            press("Left")
+            query("386")
+            press("A")
+            check(form, f"{index}-{edition.lower()}-deoxys")
+            press("Left")
+            check("Birth Island" if edition in {"LeafGreen", "Emerald"} else "Trade from an event game")
+            press("B", "B", "R", "A")
+        press("L", "A")
+        assert check("FireRed field guide") == home, "Switching back did not reset the FireRed home frame"
     emu.close()
-    print(f"Repeated boot and 14 native screenshots passed: {output}")
+    print(f"Repeated boot and {'23' if multi_game else '18'} native screenshots passed: {output}")
 
 
 def main():
@@ -285,8 +327,9 @@ def main():
     parser.add_argument("--core", type=Path, required=True)
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--multi-game", action="store_true", help="Also exercise the five original English Gen III games")
     args = parser.parse_args()
-    run(args.core, args.rom, args.output)
+    run(args.core, args.rom, args.output, args.multi_game)
 
 
 if __name__ == "__main__":

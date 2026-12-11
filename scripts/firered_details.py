@@ -2,17 +2,15 @@
 
 from collections import defaultdict
 import csv
-import json
 
 
-def generate_details(source, species, pokemon_ids, type_ids, language, facts_path):
+def generate_details(source, species, pokemon_ids, type_ids, language, facts, version_group, forme):
     def rows(table):
         with (source / f"{table}.csv").open(encoding="utf-8", newline="") as stream:
             yield from csv.DictReader(stream)
 
-    facts = json.loads(facts_path.read_text(encoding="utf-8"))
     groups = {row["identifier"]: row for row in rows("version_groups")}
-    group = groups["firered-leafgreen"]
+    group = groups[version_group]
     group_order = {row["id"]: int(row["order"]) for row in groups.values()}
     level_up = next(row["id"] for row in rows("pokemon_move_methods") if row["identifier"] == "level-up")
     names = {row["move_id"]: row["name"] for row in rows("move_names") if row["local_language_id"] == language}
@@ -52,10 +50,10 @@ def generate_details(source, species, pokemon_ids, type_ids, language, facts_pat
         key = entry["id"]
         pokemon = pokemon_ids[key]
         by_pokemon[pokemon] = (key, {
-            "stats": [stats[pokemon][str(index)] for index in range(1, 7)],
+            "stats": facts.get("stats", {}).get(key) or [stats[pokemon][str(index)] for index in range(1, 7)],
         })
         if key == "deoxys":
-            by_pokemon[pokemon][1]["form"] = "Attack Forme"
+            by_pokemon[pokemon][1]["form"] = forme + " Forme"
 
     learnsets = defaultdict(list)
     for row in rows("pokemon_moves"):
@@ -70,7 +68,7 @@ def generate_details(source, species, pokemon_ids, type_ids, language, facts_pat
         elif pokemon in learnsets:
             pairs = [(level, raw_moves[str(move)]["identifier"]) for level, _, move in sorted(learnsets[pokemon])]
         else:
-            raise ValueError(f"No verified FireRed level-up records for {key}")
+            raise ValueError(f"No verified {version_group} level-up records for {key}")
         record["level_up"] = [{"level": level, "move_id": move} for level, move in pairs]
         records[key] = record
 

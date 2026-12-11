@@ -1,4 +1,4 @@
-"""Generate and test FireRed, schema 1, and an alternate schema 2 pack."""
+"""Compile and test the five Generation III packs and legacy fixtures."""
 
 import json
 import os
@@ -7,11 +7,11 @@ import shutil
 import subprocess
 import tempfile
 
-from compile_guide import ROOT, compile_pack, write_pack
+from compile_guide import DEFAULT_PACKS, ROOT, compile_pack, write_registry
 
 
-def host_test(pack, output, fixture=0):
-    write_pack(pack, output / "include" / "compiled_pack.hpp")
+def host_test(packs, output, fixture=0):
+    write_registry(packs, output / "include" / "compiled_pack.hpp")
     binary = output / ("guide-test.exe" if os.name == "nt" else "guide-test")
     subprocess.run([
         os.environ.get("CXX", "g++"), "-std=c++20", "-O2", "-Wall", "-Wextra", "-Werror",
@@ -34,15 +34,27 @@ def main():
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as temporary:
         root = Path(temporary)
-        host_test(ROOT / "data/firered", root)
+        firered = ROOT / "data/firered"
+        host_test([firered], root)
+        host_test(DEFAULT_PACKS, root, 4)
+        first = (root / "include/compiled_pack.hpp").read_bytes()
+        write_registry(DEFAULT_PACKS, root / "repeat.hpp")
+        assert first == (root / "repeat.hpp").read_bytes()
         fixture = root / "clockwork"
         shutil.copytree(ROOT / "tests/fixtures/clockwork", fixture)
-        host_test(fixture, root, 1)
+        host_test([fixture], root, 1)
         supplement = fixture / "guide.json"
         chart = {"copper": {"copper": 2, "steam": 4}, "steam": {"copper": 1, "steam": 0}}
         data = {"schema_version": 1, "matrix": chart}
         supplement.write_text(json.dumps(data), encoding="utf-8")
-        host_test(fixture, root, 2)
+        host_test([fixture], root, 2)
+        host_test([firered, fixture], root, 3)
+        try:
+            write_registry([firered, firered], root / "duplicate.hpp")
+        except ValueError as error:
+            assert "Duplicate game ID" in str(error)
+        else:
+            raise AssertionError("Accepted duplicate game ID")
 
         chart["steam"]["copper"] = 3
         supplement.write_text(json.dumps(data), encoding="utf-8")
@@ -63,8 +75,8 @@ def main():
         original.update(schema_version=1, sections=["pokedex"])
         manifest.write_text(json.dumps(original), encoding="utf-8")
         details.unlink()
-        host_test(fixture, root, 1)
-    print("FireRed navigation and factual checks, alternate chart, schema 1, and malformed packs passed.")
+        host_test([fixture], root, 1)
+    print("Generation III data, pack switching, deterministic generation, and legacy fixture checks passed.")
 
 
 if __name__ == "__main__":

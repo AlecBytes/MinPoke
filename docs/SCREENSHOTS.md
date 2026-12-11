@@ -11,3 +11,11 @@ Captured at the GBA's native 240×160 from the FireRed feedback ROM. See the [em
 | Move learners<br>![Compatible species and learn methods](screenshots/09-move-learners.png) | Route 1<br>![Route 1 methods](screenshots/10-location-methods.png) |
 | Encounter list<br>![Route 1 land encounters](screenshots/11-location-encounters.png) | Encounter links<br>![Pidgey encounter and linked area](screenshots/12-encounter-links.png) |
 | Availability<br>![Sandshrew version note](screenshots/13-missing-availability.png) | Long area label<br>![Wrapped Mount Ember area title](screenshots/14-long-location.png) |
+
+## Generation III edition selection
+
+These native 240×160 captures show the selector and the edition-specific Deoxys entries from the five-game feedback ROM.
+
+| Switch Game | LeafGreen | Ruby | Sapphire | Emerald |
+| --- | --- | --- | --- | --- |
+| ![Five-edition selector](screenshots/19-gen-iii-selector.png) | ![Defense Forme](screenshots/20-leafgreen-deoxys.png) | ![Normal Forme in Ruby](screenshots/21-ruby-deoxys.png) | ![Normal Forme in Sapphire](screenshots/22-sapphire-deoxys.png) | ![Speed Forme](screenshots/23-emerald-deoxys.png) |

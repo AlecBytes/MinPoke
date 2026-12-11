@@ -27,8 +27,10 @@ enum class Button { up, down, left, right, a, b, l, r, start, select };
 enum class View
 {
     home, dex, moves, locations, types, help, filter, search, pokemon,
-    move, area, method, encounter,
+    move, area, method, encounter, move_sort, games,
 };
+
+enum class MoveOrder { name, catalog, tm, hm };
 
 struct Page
 {
@@ -40,6 +42,7 @@ struct Page
     int scope = 0;
     int type = -1;
     bool alphabetical = false;
+    MoveOrder move_order = MoveOrder::name;
     char query[23] = {};
 };
 
@@ -54,7 +57,9 @@ struct Row
 class App
 {
 public:
-    explicit App(const Pack& pack) : _pack(pack) {}
+    explicit App(const Pack& pack) : _pack(&pack) {}
+    App(Table<const Pack*> packs, int default_game)
+        : _packs(packs), _pack(packs[default_game]), _game(default_game) {}
     void press(Button button);
     void draw(Frame& frame);
     const Page& current() const { return _pages[_depth]; }
@@ -76,9 +81,13 @@ private:
     void header(Frame& frame, Page& page);
     void help(Frame& frame);
     void keyboard(Frame& frame);
-    int number(Id id) const { return _pack.numbers[id]; }
+    const Pack& pack() const { return *_pack; }
+    int number(Id id) const { return pack().numbers[id]; }
+    void select_game(int index);
 
-    const Pack& _pack;
+    Table<const Pack*> _packs = {};
+    const Pack* _pack;
+    int _game = 0;
     Page _pages[24] = {};
     int _depth = 0;
     bool _stack_full = false;

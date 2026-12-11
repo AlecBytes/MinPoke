@@ -1,6 +1,6 @@
 # MinPoke
 
-MinPoke is an offline Game Boy Advance homebrew reference for original English Pokémon FireRed. It provides a searchable Kanto and National Pokédex, Generation III Type Matchups, a Moves catalog and a Locations guide in one `MinPoke.gba`.
+MinPoke is an offline Game Boy Advance homebrew reference for the original English Pokémon FireRed, LeafGreen, Ruby, Sapphire and Emerald. One `MinPoke.gba` contains regional and National Pokédexes, Type Matchups, Moves and Locations for all five editions. It starts in FireRed. Select **Switch Game** on Home to change editions.
 
 Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md) and [data coverage](docs/FIRERED-DATA.md).
 
@@ -15,7 +15,7 @@ python3 scripts/compile_guide.py
 make -C gba -j2
 ```
 
-The ROM is `gba/MinPoke.gba`. [Architecture](docs/ARCHITECTURE.md) · [References and notices](docs/REFERENCES.md)
+The ROM is `gba/MinPoke.gba`. The default compiler command builds all five editions. Pass `--pack PATH` to build a specific pack or repeat it to compile several packs into one ROM. The first path sets the initial game. [Architecture](docs/ARCHITECTURE.md) · [References and notices](docs/REFERENCES.md)
 
 The base data and Python importer carry forward PR #15 at `0853dbbce5c287a67c085734e60840039c9b2039`. The Rust, SDL and MinUI PAK files are legacy. [Historical build notes](docs/MINUI-DEVELOPMENT.md)
 

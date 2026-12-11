@@ -7,7 +7,9 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PACKS = [ROOT / "data" / name for name in ("firered", "leafgreen", "ruby", "sapphire", "emerald")]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
+HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
 VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss", "one_hit_ko", "no_standard_roll")
 GLYPHS = {"♀": 127, "♂": 128, "é": 129, "’": 39, "–": 45, "—": 45}
@@ -91,7 +93,21 @@ def compile_pack(directory):
             bounded(len(strings), 1, 65534)
         return offsets[string]
 
-    pack_name = text(manifest["name"])
+    game_id = manifest["id"]
+    require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", game_id), "Invalid game ID")
+    game_label = manifest.get("label", manifest["name"])
+    generation = bounded(manifest.get("generation", 0), 0, 9)
+    stat_layout = {"split-special": "split_special", "single-special": "single_special"}
+    move_split = {"unspecified": "unspecified", "type": "by_type", "move": "by_move"}
+    layout = stat_layout[manifest.get("stat_layout", "split-special")]
+    split = move_split[manifest.get("move_split", "unspecified")]
+    require(game_label.strip(), "Empty game label")
+    require("label" not in manifest or len(game_label) <= 27, "Game label exceeds the GBA banner")
+    # Keep existing long names usable when a legacy pack has no short label.
+    banner_label = game_label if len(game_label) <= 27 else game_label[:26] + "~"
+    game = [text(game_id), text(banner_label), text(manifest["game_version"]),
+            text(manifest["language"]), text(manifest["data_revision"]), generation,
+            f"StatLayout::{layout}", f"MoveSplit::{split}"]
     types = [text(row["name"]) for row in type_rows]
     matrix = extra.get("matrix", {})
     if matrix:
@@ -126,6 +142,8 @@ def compile_pack(directory):
             and set(metadata) <= set(move_ids), "Unexpected detail ID")
     learns_by_species = defaultdict(list)
     learns_by_move = defaultdict(dict)
+    machine_by_move = {}
+    move_by_machine = {}
     for key in species_id:
         level_up = raw_details.get(key, {}).get("level_up") or []
         rows = [(row["move_id"], "level-up", bounded(row["level"], 1, 100)) for row in level_up]
@@ -135,8 +153,15 @@ def compile_pack(directory):
         bounded(len(rows), 0, 512)
         for move, method, value in rows:
             method_id = METHODS.index(method)
-            if method_id:
-                value = bounded(value, 1, 50 if method == "tm" else 8) if method in ("tm", "hm") else bounded(value, 0, 0)
+            if method in ("tm", "hm"):
+                value = bounded(value, 1, 50 if method == "tm" else 8)
+                machine = value + (HM_OFFSET if method == "hm" else 0)
+                require(machine_by_move.setdefault(move, machine) == machine,
+                        f"Conflicting machine numbers for {move}")
+                require(move_by_machine.setdefault(machine, move) == move,
+                        f"Conflicting moves for machine {machine}")
+            elif method_id:
+                bounded(value, 0, 0)
             sid, mid = species_id[key], move_ids[move]
             learns_by_species[sid].append([mid, method_id, value])
             reverse = learns_by_move[mid]
@@ -157,7 +182,8 @@ def compile_pack(directory):
         reverse = sorted(learns_by_move[move_ids[key]].items(), key=lambda item: numbers[item[0]])
         move_rows.append([text(move["name"]), type_id.get(move_type, 255),
                           CATEGORIES.index(category), pp, power, accuracy, VALUES.index(power_kind),
-                          VALUES.index(accuracy_kind), add_range(learners, reverse)])
+                          VALUES.index(accuracy_kind), machine_by_move.get(key, 0),
+                          add_range(learners, reverse)])
 
     neighbors = defaultdict(set)
     by_species = defaultdict(list)
@@ -209,8 +235,11 @@ def compile_pack(directory):
         require(1 <= len(type_keys) <= 2 and len(type_keys) == len(set(type_keys)), "Invalid species types")
         type_slots = [type_id[key] for key in type_keys]
         stats = data.get("stats")
-        require(stats is None or (len(stats) == 6 and all(bounded(stat, 1, 255) for stat in stats)),
+        stat_count = 5 if layout == "single_special" else 6
+        require(stats is None or (len(stats) == stat_count and all(bounded(stat, 1, 255) for stat in stats)),
                 "Invalid base stats")
+        if stats and stat_count == 5:
+            stats = [*stats[:4], 0, stats[4]]
         note = data.get("level_up_unavailable") or ("Level-up data unavailable" if data.get("level_up") is None else "")
         family = {sid}
         pending = [sid]
@@ -237,13 +266,15 @@ def compile_pack(directory):
         ("Id", "species_encounters", species_encounters),
         ("Id", "species_az", sorted(range(len(species)), key=lambda i: (species[i]["name"].casefold(), numbers[i]))),
         ("Id", "moves_az", sorted(range(len(moves)), key=move_names.__getitem__)),
+        ("Id", "tm_moves", [move_ids[move_by_machine[code]] for code in sorted(move_by_machine) if code < HM_OFFSET]),
+        ("Id", "hm_moves", [move_ids[move_by_machine[code]] for code in sorted(move_by_machine) if code > HM_OFFSET]),
         ("Text", "types", types), ("Dex", "dexes", dexes),
         ("DexEntry", "dex_entries", dex_entries), ("Id", "numbers", numbers),
         ("Area", "areas", areas), ("AreaMethod", "methods", methods),
         ("Encounter", "encounters", encounters),
         ("Text", "unavailable", [text(unavailable.get(row["id"], "")) for row in species]),
     ]
-    return strings, pack_name, chart, tables
+    return strings, game, chart, tables
 
 
 def initializer(row):
@@ -252,11 +283,9 @@ def initializer(row):
     return str(row)
 
 
-def write_pack(directory, output):
-    strings, pack_name, chart, tables = compile_pack(directory)
-    lines = ["// Generated by scripts/compile_guide.py.", "#pragma once",
-             '#include "guide_data.hpp"', "namespace guide::compiled {",
-             "inline constexpr char strings[] ="]
+def pack_source(namespace, compiled):
+    strings, game, chart, tables = compiled
+    lines = [f"namespace {namespace} {{", "inline constexpr char strings[] ="]
     for i in range(0, len(strings), 64):
         lines.append('    "' + "".join(f"\\{b:03o}" for b in strings[i:i + 64]) + '"')
     lines[-1] += ";"
@@ -269,16 +298,46 @@ def write_pack(directory, output):
         if rows:
             lines += [f"inline constexpr {kind} {name}[] = {{",
                       *("    " + initializer(row) + "," for row in rows), "};"]
-    lines += ["inline constexpr Pack pack = {", f"    strings, {pack_name},"]
+    lines += ["inline constexpr Pack pack = {", f"    strings, {initializer(game)},"]
     for _, name, rows in tables:
         lines.append(f"    {{{name if rows else 'nullptr'}, {len(rows)}}},")
         if name == "types":
             lines.append("    effectiveness,")
     lines += ["};", "}"]
+    print(f"Compiled {namespace}:", ", ".join(f"{name}={len(rows)}" for _, name, rows in tables),
+          f"strings={len(strings)} bytes")
+    return lines
+
+
+def write_registry(directories, output):
+    require(bool(directories), "At least one pack is required")
+    entries = []
+    seen = set()
+    for directory in directories:
+        compiled = compile_pack(directory)
+        strings, game, _, _ = compiled
+        game_id = strings[game[0]:strings.index(0, game[0])].decode("ascii")
+        require(game_id not in seen, f"Duplicate game ID: {game_id}")
+        seen.add(game_id)
+        entries.append((game[5], "game_" + game_id.replace("-", "_"), compiled))
+    default_namespace = entries[0][1]
+    entries.sort(key=lambda entry: entry[0])
+    default_game = next(i for i, (_, namespace, _) in enumerate(entries) if namespace == default_namespace)
+    lines = ["// Generated by scripts/compile_guide.py.", "#pragma once",
+             '#include "guide_data.hpp"', "namespace guide::compiled {"]
+    for _, namespace, compiled in entries:
+        lines.extend(pack_source(namespace, compiled))
+    lines += ["inline constexpr const Pack* registry[] = {",
+              *(f"    &{namespace}::pack," for _, namespace, _ in entries), "};",
+              f"inline constexpr Table<const Pack*> packs = {{registry, {len(entries)}}};",
+              f"inline constexpr int default_game = {default_game};",
+              "inline constexpr const Pack& pack = *registry[default_game];", "}"]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
-    print("Compiled:", ", ".join(f"{name}={len(rows)}" for _, name, rows in tables),
-          f"strings={len(strings)} bytes")
+
+
+def write_pack(directory, output):
+    write_registry([directory], output)
 
 
 def write_font(output):
@@ -310,10 +369,10 @@ def write_font(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pack", type=Path, default=ROOT / "data/firered")
+    parser.add_argument("--pack", type=Path, action="append", help="Pack directory. Repeat to build a registry.")
     parser.add_argument("--output", type=Path, default=ROOT / "gba/generated")
     args = parser.parse_args()
-    write_pack(args.pack, args.output / "compiled_pack.hpp")
+    write_registry(args.pack or DEFAULT_PACKS, args.output / "compiled_pack.hpp")
     write_font(args.output / "font.hpp")
 
 

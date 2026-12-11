@@ -17,7 +17,7 @@ DEOXYS_STATS = ("HP", "ATK", "DEF", "SPATK", "SPDEF", "SPEED")
 NO_ACCURACY_ROLL = {
     "assist", "bide", "block", "camouflage", "charge", "conversion-2", "follow-me",
     "foresight", "grudge", "helping-hand", "imprison", "ingrain", "lock-on",
-    "magic-coat", "mean-look", "memento", "mimic", "mud-sport", "nightmare",
+    "magic-coat", "mean-look", "memento", "mimic", "mud-sport", "nature-power", "nightmare",
     "pain-split", "recycle", "refresh", "role-play", "skill-swap", "slack-off",
     "snatch", "soft-boiled", "spider-web", "spit-up", "struggle", "tail-glow",
     "vital-throw", "water-sport", "wish", "yawn",
@@ -48,14 +48,14 @@ def reference_files(source, fetch):
     return files
 
 
-def expected_evolutions(data, dex):
+def expected_evolutions(data, dex, *, region="kanto"):
     edges = []
     groups = re.findall(r"\[SPECIES_(\w+)\]\s*=\s*\{((?:\s*\{[^{}]+\}\s*,?)+)\s*\},", data)
     for source, methods in groups:
-        for method, param, target in re.findall(r"\{EVO_(\w+),\s*(\w+),\s*SPECIES_(\w+)}", methods):
+        for method, param, target in re.findall(r"\{EVO_(\w+),\s*(\w+),\s*SPECIES_(\w+)\s*}", methods):
             before, after = identifier(source), identifier(target)
             rule = {"kind": "available"}
-            if dex[after] > 151:
+            if region == "kanto" and dex[after] > 151:
                 rule = {"kind": "restricted", "reason": "Requires National Dex"}
             if method == "ITEM":
                 condition = {"kind": "item", "item": param[5:].replace("_", " ").title()}
@@ -68,11 +68,15 @@ def expected_evolutions(data, dex):
             elif method.startswith("FRIENDSHIP"):
                 condition = {"kind": "friendship", "minimum": 220}
                 if method != "FRIENDSHIP":
-                    condition["extra"] = method.split("_")[1].lower()
-                    rule = {"kind": "unavailable", "reason": "No day/night clock"}
+                    if region == "kanto":
+                        condition["extra"] = method.split("_")[1].lower()
+                        rule = {"kind": "unavailable", "reason": "No day/night clock"}
+                    else:
+                        condition["extra"] = "12:00-23:59" if method.endswith("DAY") else "00:00-11:59"
             elif method == "BEAUTY":
                 condition = {"kind": "beauty", "minimum": int(param)}
-                rule["reason"] = "National Dex; raise Beauty in Hoenn"
+                if region == "kanto":
+                    rule["reason"] = "National Dex; raise Beauty in Hoenn"
             else:
                 extra = {
                     "LEVEL_ATK_LT_DEF": "Attack < Defense",
