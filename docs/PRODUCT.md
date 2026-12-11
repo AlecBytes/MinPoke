@@ -1,9 +1,9 @@
 # Product direction
 
-MinPoke is a standalone Game Boy Advance homebrew ROM for quick offline reference while playing the original English editions of Pokémon FireRed, LeafGreen, Ruby, Sapphire and Emerald. One ROM serves GBA emulators on Miyoo Mini Plus and Miyoo Mini Flip MY285 with MinUI, and GKD Pixel 2 with TortOS.
+MinPoke is a standalone Game Boy Advance homebrew ROM for quick offline reference while playing the original English editions of Pokémon FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver and Crystal. One ROM serves GBA emulators on Miyoo Mini Plus and Miyoo Mini Flip MY285 with MinUI, and GKD Pixel 2 with TortOS.
 
 - **Pokédex** covers each edition's regional and National catalogs, controller search, filters, stats, moves, evolutions, type defense and known locations.
-- **Type Matchups** groups Generation III offensive and defensive multipliers.
+- **Type Matchups** groups Generation II and III offensive and defensive multipliers.
 - **Moves** covers historical values and compatibility using level-up, machines, tutors and breeding where verified.
 - **Locations** supports area and species lookup with version-specific wild and special acquisitions where verified.
 

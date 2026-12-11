@@ -82,7 +82,11 @@ private:
     void help(Frame& frame);
     void keyboard(Frame& frame);
     const Pack& pack() const { return *_pack; }
-    int number(Id id) const { return pack().numbers[id]; }
+    int number(Id id) const
+    {
+        // A complete regional order can differ from National even at equal size.
+        return pack().dexes[0].entries.count == pack().species.size && _scope_numbers[id] ? _scope_numbers[id] : pack().numbers[id];
+    }
     void select_game(int index);
 
     Table<const Pack*> _packs = {};

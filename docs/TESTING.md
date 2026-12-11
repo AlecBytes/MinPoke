@@ -39,7 +39,7 @@ Run the initial cross-edition catalog and encounter audit with the existing pinn
 python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --pokefirered .work/firered-upstream --pokeruby .work/pokeruby --pokeemerald .work/pokeemerald
 ```
 
-Add `--multi-game` to the desktop mGBA command for the default five-game ROM. The check traverses the selector, regional dexes and Deoxys entries before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+Add `--multi-game` to the desktop mGBA command for the default eight-game ROM. The check traverses the selector, regional dexes and Deoxys entries, then checks Chikorita and Magnemite in all three Johto games before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
 
 The clean ARM build at `fe7dd7229633fef7535bbb4bb024f3f88a977795` passed the ROM header and cartridge checks with devkitARM 16.1.0. The linked ROM is 1,001,480 bytes. The ELF reports 30,772 allocated EWRAM bytes and 11,040 allocated IWRAM bytes, excluding live stack peaks and unused heap capacity. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. The downloaded ROM SHA-256 is `ad1afcb27c9d47a9fe8d8a07460441bd65831bbb79e575924b333c7deb3fb79b`. [CI run](https://github.com/AlecBytes/MinPoke/actions/runs/48669222034)
 
@@ -48,3 +48,5 @@ Desktop mGBA libretro `0.11-212-7a12d6d` passed the FireRed smoke suite, then sw
 The owner confirmed that the five-edition feedback ROM works and approved merging PR #22. Model-specific results were not reported. For per-model checks, boot the same ROM, open **Switch Game**, and visit a Kanto and a Hoenn edition. Look up a species and follow its learnset and encounter links, then switch back to FireRed and confirm that its default view returns.
 
 PR #22 integrated TM/HM numbering and sort alongside pack selection. PR #18 brings empty-result controls, held-button behavior and candidate packaging to the five-edition build. [Generation III integration](https://github.com/AlecBytes/MinPoke/pull/22) [Release hardening](https://github.com/AlecBytes/MinPoke/pull/18)
+
+For the [Johto packs](GEN2.md), check the two orders, Eevee?s day/night branches, Gold versus Silver exclusives, Crystal?s tutor and a time-specific encounter. Return to FireRed and confirm a fresh search. Hardware checks can be batched with Generation I.

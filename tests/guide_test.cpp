@@ -225,16 +225,16 @@ bool learns(Id sid, const Move& target, int method, int value)
 }
 
 #if TEST_FIXTURE == 4
-void test_generation_three()
+void test_editions()
 {
     constexpr const char* names[] = {"FireRed", "LeafGreen", "Ruby", "Sapphire", "Emerald"};
     constexpr const char* forms[] = {"Attack Forme", "Defense Forme", "Normal Forme", "Normal Forme", "Speed Forme"};
     constexpr int speeds[] = {150, 90, 150, 150, 180};
-    assert(compiled::packs.size == 5 && compiled::default_game == 0);
+    assert(compiled::packs.size == 8 && compiled::default_game == 3);
     App app(compiled::packs, compiled::default_game);
-    for(int game = 0; game < compiled::packs.size; ++game)
+    for(int game = 0; game < 5; ++game)
     {
-        const Pack& edition = *compiled::packs[game];
+        const Pack& edition = *compiled::packs[game + 3];
         assert(edition.game.generation == 3);
         assert(std::strcmp(edition.text(edition.game.label), names[game]) == 0);
         assert(edition.species.size == 386 && edition.moves.size == 354);
@@ -262,10 +262,38 @@ void test_generation_three()
         keys(app, {B::right, B::a});
         assert(app.current().view == View::move);
         keys(app, {B::b, B::b, B::b, B::r, B::a});
-        assert(app.current().view == View::games && app.current().selection == game);
-        keys(app, game == 4 ? std::initializer_list<Button>{B::l, B::a}
-                            : std::initializer_list<Button>{B::down, B::a});
+        assert(app.current().view == View::games && app.current().selection == game + 3);
+        keys(app, {game == 4 ? B::l : B::down, B::a});
         assert(app.depth() == 0 && app.current().selection == 0);
+    }
+    constexpr const char* johto[] = {"Gold", "Silver", "Crystal"};
+    for(int i = 0; i < 3; ++i)
+    {
+        const Pack& game = *compiled::packs[i];
+        assert(game.game.generation == 2 && game.species.size == 251 && game.moves.size == 251);
+        assert(game.types.size == 17 && game.tm_moves.size == 50 && game.hm_moves.size == 7);
+        assert(game.dexes[0].entries.count == 251 && game.dexes[1].entries.count == 251);
+        const Species& magnet = game.species[80];
+        assert(std::strcmp(game.text(game.types[magnet.types[1]]), "Steel") == 0);
+        assert(magnet.stats[3] == 95 && magnet.stats[4] == 55);
+        assert(game.moves[173].type == no_type && game.moves[173].category == status);
+        assert(game.moves[43].category == special); // Bite
+        assert(game.moves[1].category == physical);
+        assert(game.moves[249].machine == hm_offset + 6);
+        assert(game.species[132].evolutions.count == 5);
+        assert(bool(game.species[164].encounters.count) == (i != 0)); // Ledyba
+        assert(bool(game.species[166].encounters.count) == (i != 1)); // Spinarak
+        int tutors = 0;
+        for(int j = 0; j < game.learns.size; ++j) { tutors += game.learns[j].method == tutor; }
+        assert(tutors == (i == 2 ? 220 : 0));
+        shown(app, johto[i]);
+        keys(app, {B::a, B::a});
+        shown(app, "#001 Chikorita");
+        keys(app, {B::b, B::left, B::a});
+        shown(app, "#001 Bulbasaur");
+        keys(app, {B::right, B::a});
+        assert(app.current().view == View::move);
+        keys(app, {B::b, B::b, B::b, B::r, B::a, B::down, B::a});
     }
     shown(app, "FireRed field guide");
 }
@@ -332,7 +360,7 @@ void test_switching()
 int main()
 {
 #if TEST_FIXTURE == 4
-    test_generation_three();
+    test_editions();
 #elif TEST_FIXTURE == 3
     test_switching();
 #elif TEST_FIXTURE

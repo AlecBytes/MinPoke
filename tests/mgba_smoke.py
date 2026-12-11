@@ -339,10 +339,24 @@ def run(core, rom, output, multi_game=False):
             press("Left")
             check("Birth Island" if edition in {"LeafGreen", "Emerald"} else "Trade from an event game")
             press("B", "B", "R", "A")
-        press("L", "A")
+        check("Gen 2")
+        for index, edition in enumerate(("Gold", "Silver", "Crystal"), 24):
+            press("L" if index == 24 else "Down", "A")
+            check(edition + " field guide")
+            press("A", "A")
+            check("#001 Chikorita", f"{index}-{edition.lower()}-stats")
+            press("B", "Left")
+            check("National (Old)")
+            query("081")
+            press("A")
+            check("Steel")
+            press("Left", "A")
+            check("Land", f"{index}-{edition.lower()}-location")
+            press("B", "B", "B", "R", "A")
+        press("Down", "A")
         assert check("FireRed field guide") == home, "Switching back did not reset the FireRed home frame"
     emu.close()
-    print(f"Repeated boot, save-state restore and {'23' if multi_game else '18'} native screenshots passed: {output}")
+    print(f"Repeated boot, save-state restore and {'29' if multi_game else '18'} native screenshots passed: {output}")
 
 
 def main():

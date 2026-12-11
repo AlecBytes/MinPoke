@@ -9,3 +9,5 @@ The type matrix stores the factors 0, 1, 2 and 4 in half units. Combined defense
 The UI uses one 4bpp background with 784 text tiles (25,088 bytes), a 32×32 map (2,048 bytes), 16 palette entries (32 bytes), and zero sprite tiles or OAM entries. The app keeps a 2,048-byte tile map buffer, a 1,200-byte text frame, 24 screens of navigation state and two 512-entry ID arrays. Input changes redraw the map through Butano. [Linked ROM and RAM results](TESTING.md)
 
 The legacy Rust runtime and SDL PAK remain preserved for reference. [Legacy architecture at PR #15](https://github.com/AlecBytes/MinPoke/blob/0853dbbce5c287a67c085734e60840039c9b2039/docs/ARCHITECTURE.md)
+
+For equal-size dexes the compiler prefers National for global lookups. Species pages keep the complete order selected in the dex. Optional pack-local tutor notes explain availability. Each time, swarm or tree group is a distinct method, so the same area and species links preserve context.

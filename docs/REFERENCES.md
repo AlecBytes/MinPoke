@@ -7,3 +7,5 @@
 - Handheld firmware and emulator references. [MinUI folder configuration](https://github.com/shauninman/MinUI/blob/v20251127-1/skeleton/BASE/README.txt) · [TortOS](https://github.com/ericreinsmidt/TortOS) · [mGBA](https://mgba.io/)
 
 - The Generation III catalog and wild encounter audit also uses pinned Ruby/Sapphire and Emerald tables. The repository records file hashes and extracts factual values only. [Input lock](../scripts/gen3-reference.json) [Ruby/Sapphire source](https://github.com/pret/pokeruby/tree/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f) [Emerald source](https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516)
+
+[Generation II attribution and audit](GEN2.md) covers both pinned English reference trees, Pok?API, availability and historical exceptions.

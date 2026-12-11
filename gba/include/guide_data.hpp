@@ -57,6 +57,7 @@ struct Game
     std::uint8_t generation;
     StatLayout stats;
     MoveSplit move_split;
+    Text tutor_note;
 };
 
 struct Pack

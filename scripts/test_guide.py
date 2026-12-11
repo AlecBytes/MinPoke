@@ -1,4 +1,4 @@
-"""Compile and test the five Generation III packs and legacy fixtures."""
+"""Compile and test all default packs and legacy fixtures."""
 
 import json
 import os
@@ -76,7 +76,7 @@ def main():
         manifest.write_text(json.dumps(original), encoding="utf-8")
         details.unlink()
         host_test([fixture], root, 1)
-    print("Generation III data, pack switching, deterministic generation, and legacy fixture checks passed.")
+    print("Generation II and III data, pack switching, deterministic generation, and legacy fixture checks passed.")
 
 
 if __name__ == "__main__":

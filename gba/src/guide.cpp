@@ -583,7 +583,8 @@ Row App::row(Page& p, int index)
         const Move& move = pack().moves[output.id];
         if(p.move_order == MoveOrder::tm) { title.machine(move.machine).add(' '); }
         title.add(pack().text(move.name));
-        right.add(move.type == no_type ? "Varies/?" : pack().text(pack().types[move.type]));
+        right.add(move.type != no_type ? pack().text(pack().types[move.type]) :
+                  (move.category == varies ? "Variable" : "???"));
         break;
     }
     case View::locations:
@@ -801,6 +802,11 @@ void App::build_rows(Frame& frame, Page& p)
             if(p.tab == 1)
             {
                 empty = p.scope <= 1 && species.learn_note ? pack().text(species.learn_note) : "No moves in this view";
+                if(p.scope == 3 && pack().game.tutor_note)
+                {
+                    empty = "No compatible tutor moves";
+                    wrapped(frame, 9, pack().text(pack().game.tutor_note), muted);
+                }
             }
             if(p.tab == 2) { empty = "No known evolution links"; }
             if(p.tab == 4)
@@ -855,7 +861,8 @@ void App::build_rows(Frame& frame, Page& p)
     if(p.view == View::pokemon && p.tab == 1)
     {
         frame.put(16, 1, "Start: change learn method", muted);
-        if(p.scope >= 2) { frame.put(17, 1, "Verified compatibility", muted); }
+        if(p.scope == 3 && pack().game.tutor_note) { wrapped(frame, 17, pack().text(pack().game.tutor_note), muted, 2); }
+        else if(p.scope >= 2) { frame.put(17, 1, "Verified compatibility", muted); }
     }
     if(p.view == View::pokemon && p.tab == 2)
     {
