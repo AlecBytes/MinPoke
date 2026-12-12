@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PACKS = [ROOT / "data" / name for name in ("firered", "leafgreen", "ruby", "sapphire", "emerald")]
+DEFAULT_PACKS = [ROOT / "data" / name for name in ("firered", "leafgreen", "ruby", "sapphire", "emerald", "gold", "silver", "crystal")]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
 HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
@@ -107,7 +107,7 @@ def compile_pack(directory):
     banner_label = game_label if len(game_label) <= 27 else game_label[:26] + "~"
     game = [text(game_id), text(banner_label), text(manifest["game_version"]),
             text(manifest["language"]), text(manifest["data_revision"]), generation,
-            f"StatLayout::{layout}", f"MoveSplit::{split}"]
+            f"StatLayout::{layout}", f"MoveSplit::{split}", text(extra.get("tutor_note", ""))]
     types = [text(row["name"]) for row in type_rows]
     matrix = extra.get("matrix", {})
     if matrix:
@@ -118,7 +118,7 @@ def compile_pack(directory):
 
     dex_entries, dexes = [], []
     numbers = [0] * len(species)
-    catalog_dex = max(catalog["dexes"], key=lambda dex: len(dex["entries"]))
+    catalog_dex = max(catalog["dexes"], key=lambda dex: (len(dex["entries"]), dex["id"] == "national"))
     index(catalog["dexes"])
     for dex in catalog["dexes"]:
         entries = [(species_id[row["species"]], bounded(row["number"], 1, 999))

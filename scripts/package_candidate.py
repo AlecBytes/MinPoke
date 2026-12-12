@@ -11,6 +11,8 @@ import tarfile
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from compile_guide import DEFAULT_PACKS
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -70,7 +72,8 @@ def verify_candidate(output, revision, rom_hash):
                 required = {"minpoke/gba/src/main.cpp", "minpoke/LICENSE",
                             "minpoke/scripts/compile_guide.py", "minpoke/data/firered/guide.json",
                             "butano/butano/include/bn_core.h", "butano/LICENSE"}
-                for edition in ("firered", "leafgreen", "ruby", "sapphire", "emerald"):
+                for pack in DEFAULT_PACKS:
+                    edition = pack.name
                     required.update(f"minpoke/data/{edition}/{name}.json"
                                     for name in ("manifest", "pokemon", "details", "guide"))
                 for member in source:
