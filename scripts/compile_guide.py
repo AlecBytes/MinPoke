@@ -7,7 +7,10 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PACKS = [ROOT / "data" / name for name in ("firered", "leafgreen", "ruby", "sapphire", "emerald", "gold", "silver", "crystal")]
+DEFAULT_PACKS = [ROOT / "data" / name for name in (
+    "firered", "leafgreen", "ruby", "sapphire", "emerald",
+    "gold", "silver", "crystal", "red", "blue", "yellow",
+)]
 METHODS = ("level-up", "tm", "hm", "tutor", "egg")
 HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
@@ -105,9 +108,12 @@ def compile_pack(directory):
     require("label" not in manifest or len(game_label) <= 27, "Game label exceeds the GBA banner")
     # Keep existing long names usable when a legacy pack has no short label.
     banner_label = game_label if len(game_label) <= 27 else game_label[:26] + "~"
+    learn_groups = extra.get("learn_groups", ["level", "machines", "tutor", "egg"])
+    require(learn_groups in (["level", "machines"], ["level", "machines", "tutor", "egg"]),
+            "Unsupported learn groups")
     game = [text(game_id), text(banner_label), text(manifest["game_version"]),
             text(manifest["language"]), text(manifest["data_revision"]), generation,
-            f"StatLayout::{layout}", f"MoveSplit::{split}", text(extra.get("tutor_note", ""))]
+            f"StatLayout::{layout}", f"MoveSplit::{split}", text(extra.get("tutor_note", "")), len(learn_groups) + 1]
     types = [text(row["name"]) for row in type_rows]
     matrix = extra.get("matrix", {})
     if matrix:
@@ -153,6 +159,7 @@ def compile_pack(directory):
         bounded(len(rows), 0, 512)
         for move, method, value in rows:
             method_id = METHODS.index(method)
+            require(method_id <= 2 or method in learn_groups, "Learn method unavailable in this pack")
             if method in ("tm", "hm"):
                 value = bounded(value, 1, 50 if method == "tm" else 8)
                 machine = value + (HM_OFFSET if method == "hm" else 0)

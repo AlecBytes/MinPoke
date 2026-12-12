@@ -2,9 +2,9 @@
 
 ## Mission
 
-MinPoke is a standalone, offline Game Boy Advance homebrew reference ROM. The first guide covers original English Pokémon FireRed. Issues #13 and #20 expand the same ROM to FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver and Crystal. The ROM targets Miyoo Mini Plus and Miyoo Mini Flip MY285 on MinUI and GKD Pixel 2 on TortOS through their GBA emulators.
+MinPoke is a standalone, offline Game Boy Advance homebrew reference ROM. The first guide covers original English Pokémon FireRed. Issues #13, #20 and #21 expand the same ROM to FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver, Crystal, Red, Blue and Yellow. The ROM targets Miyoo Mini Plus and Miyoo Mini Flip MY285 on MinUI and GKD Pixel 2 on TortOS through their GBA emulators.
 
-Read the assigned issue first and consult [product](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [Gen III data](docs/FIRERED-DATA.md), [Gen II data](docs/GEN2.md), [references](docs/REFERENCES.md) and [testing](docs/TESTING.md) as relevant. Issue #16 integrated #6–#10. Keep edition-specific facts and uncertainties traceable across generations. Later generations, artwork and hack support have their own issues.
+Read the assigned issue first and consult [product](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [Gen III data](docs/FIRERED-DATA.md), [Gen II data](docs/GEN2.md), [Gen I data](docs/GEN1.md), [references](docs/REFERENCES.md) and [testing](docs/TESTING.md) as relevant. Issue #16 integrated #6–#10. Keep edition-specific facts and uncertainties traceable across generations. Later generations, artwork and hack support have their own issues.
 
 ## Engineering
 

@@ -58,6 +58,7 @@ struct Game
     StatLayout stats;
     MoveSplit move_split;
     Text tutor_note;
+    std::uint8_t learn_group_count;  // Includes the unfiltered view.
 };
 
 struct Pack

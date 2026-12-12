@@ -1,0 +1,1 @@
+{"schema_version":2,"id":"blue","label":"Blue","generation":1,"name":"Pokémon Blue","game_version":"Original English Blue","language":"en","data_revision":"1","stat_layout":"single-special","move_split":"type","sections":["pokedex","details"],"provenance":"PokéAPI CSV 5787c890a4d0650e4c624bf1d17e5e7286b4500c, historical checks in docs/GEN1.md"}

@@ -339,9 +339,40 @@ def run(core, rom, output, multi_game=False):
             press("Left")
             check("Birth Island" if edition in {"LeafGreen", "Emerald"} else "Trade from an event game")
             press("B", "B", "R", "A")
+        check("Gen 1")
+        for index, edition in enumerate(("Red", "Blue", "Yellow"), 33):
+            press("L" if index == 33 else "Down", "A")
+            check(edition + " field guide")
+            press("A")
+            query("081")
+            press("A")
+            check("Special", f"{index}-{edition.lower()}-magnemite")
+            check("270")
+            assert "Steel" not in screen_text(emu.rgb(), font)
+            press("B")
+            query("025")
+            press("A", "Right", "Start")
+            check("Thunderbolt" if edition == "Yellow" else "Swift", f"{index}-{edition.lower()}-levels")
+            press("Start", "Start")
+            check("All")
+            press("Right")
+            check("Thunder Stone")
+            if edition == "Yellow":
+                check("Starter", "36-yellow-starter")
+                check("refuses")
+            press("B")
+            query("023")
+            press("A", "Left")
+            if edition == "Red":
+                press("A")
+                check("/256 slots", "37-red-slots")
+                press("B")
+            else:
+                check("Trade from another edition")
+            press("B", "B", "R", "A")
         check("Gen 2")
         for index, edition in enumerate(("Gold", "Silver", "Crystal"), 24):
-            press("L" if index == 24 else "Down", "A")
+            press("Down", "A")
             check(edition + " field guide")
             press("A", "A")
             check("#001 Chikorita", f"{index}-{edition.lower()}-stats")
@@ -379,7 +410,7 @@ def run(core, rom, output, multi_game=False):
         press("B", "B", "R", "A", "Down", "A")
         assert check("FireRed field guide") == home, "Switching back did not reset the FireRed home frame"
     emu.close()
-    print(f"Repeated boot, save-state restore and {'35' if multi_game else '18'} native screenshots passed: {output}")
+    print(f"Repeated boot, save-state restore and {'43' if multi_game else '18'} native screenshots passed: {output}")
 
 
 def main():
@@ -387,7 +418,7 @@ def main():
     parser.add_argument("--core", type=Path, required=True)
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--multi-game", action="store_true", help="Also exercise the five original English Gen III games")
+    parser.add_argument("--multi-game", action="store_true", help="Exercise all eleven English editions")
     args = parser.parse_args()
     run(args.core, args.rom, args.output, args.multi_game)
 

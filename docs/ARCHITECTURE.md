@@ -11,3 +11,5 @@ The UI uses one 4bpp background with 784 text tiles (25,088 bytes), a 32×32 map
 The legacy Rust runtime and SDL PAK remain preserved for reference. [Legacy architecture at PR #15](https://github.com/AlecBytes/MinPoke/blob/0853dbbce5c287a67c085734e60840039c9b2039/docs/ARCHITECTURE.md)
 
 For equal-size dexes the compiler prefers National for global lookups. Species pages keep the complete order selected in the dex. Optional pack-local tutor notes explain availability. Each time, swarm or tree group is a distinct method, so the same area and species links preserve context.
+
+Gen I packs declare a single Special and only level and machine groups. The compiler maps the five values into shared stat storage, reserving a zero in the unused slot. Rendering sums only displayed values and limits the learnset filter and reverse legend to supported groups. No extra runtime data files are needed.
