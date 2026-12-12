@@ -230,11 +230,11 @@ void test_editions()
     constexpr const char* names[] = {"FireRed", "LeafGreen", "Ruby", "Sapphire", "Emerald"};
     constexpr const char* forms[] = {"Attack Forme", "Defense Forme", "Normal Forme", "Normal Forme", "Speed Forme"};
     constexpr int speeds[] = {150, 90, 150, 150, 180};
-    assert(compiled::packs.size == 8 && compiled::default_game == 3);
+    assert(compiled::packs.size == 11 && compiled::default_game == 6);
     App app(compiled::packs, compiled::default_game);
     for(int game = 0; game < 5; ++game)
     {
-        const Pack& edition = *compiled::packs[game + 3];
+        const Pack& edition = *compiled::packs[game + 6];
         assert(edition.game.generation == 3);
         assert(std::strcmp(edition.text(edition.game.label), names[game]) == 0);
         assert(edition.species.size == 386 && edition.moves.size == 354);
@@ -262,14 +262,73 @@ void test_editions()
         keys(app, {B::right, B::a});
         assert(app.current().view == View::move);
         keys(app, {B::b, B::b, B::b, B::r, B::a});
-        assert(app.current().view == View::games && app.current().selection == game + 3);
+        assert(app.current().view == View::games && app.current().selection == game + 6);
         keys(app, {game == 4 ? B::l : B::down, B::a});
         assert(app.depth() == 0 && app.current().selection == 0);
+    }
+    constexpr const char* kanto[] = {"Red", "Blue", "Yellow"};
+    for(int i = 0; i < 3; ++i)
+    {
+        const Pack& game = *compiled::packs[i];
+        assert(game.game.generation == 1 && game.game.stats == StatLayout::single_special);
+        assert(game.species.size == 151 && game.moves.size == 165 && game.types.size == 15);
+        assert(game.tm_moves.size == 50 && game.hm_moves.size == 5);
+        assert(game.dexes.size == 1 && game.dexes[0].entries.count == 151);
+        const Species& magnet = game.species[80];
+        assert(magnet.types[1] == no_type && magnet.stats[3] == 95 && !magnet.stats[4]);
+        assert(std::strcmp(game.text(game.types[magnet.types[0]]), "Electric") == 0);
+        auto type_id = [&](const char* name) {
+            for(int t = 0; t < game.types.size; ++t)
+            {
+                if(std::strcmp(game.text(game.types[t]), name) == 0) { return t; }
+            }
+            assert(false);
+            return -1;
+        };
+        assert(game.multiplier(type_id("Ghost"), type_id("Psychic")) == 0);
+        assert(game.multiplier(type_id("Bug"), type_id("Poison")) == 4);
+        assert(game.multiplier(type_id("Poison"), type_id("Bug")) == 4);
+        assert(game.multiplier(type_id("Ice"), type_id("Fire")) == 2);
+        assert(game.moves[43].category == physical && game.moves[43].type == type_id("Normal"));
+        assert(bool(game.species[22].encounters.count) == (i == 0)); // Ekans
+        assert(bool(game.species[26].encounters.count) == (i != 0)); // Sandshrew
+        assert(!game.species[150].encounters.count && game.unavailable[150]);
+        const Species& pika = game.species[24];
+        assert(bool(game.evolutions[pika.evolutions.first].availability) == (i == 2));
+        bool thunderbolt = false;
+        bool fly = false;
+        for(int j = 0; j < game.learns.size; ++j)
+        {
+            const Learn& row = game.learns[j];
+            assert(row.method <= hm);
+            if(j >= pika.learns.first && j < pika.learns.first + pika.learns.count)
+            {
+                if(row.method == level_up && row.move == 84 && row.value == 26) { thunderbolt = true; }
+            }
+        }
+        const Range learners = game.moves[18].learners;
+        for(int j = learners.first; j < learners.first + learners.count; ++j)
+        {
+            if(game.learners[j].species == 5) { fly = true; } // Charizard
+        }
+        assert(thunderbolt == (i == 2) && fly == (i == 2));
+        shown(app, kanto[i]);
+        keys(app, {B::a, B::a});
+        shown(app, "Special");
+        shown(app, "253"); // Bulbasaur: 45 + 49 + 49 + 65 + 45
+        assert(screen(app).find("Sp. Defense") == std::string::npos);
+        keys(app, {B::right, B::start, B::start});
+        shown(app, "TM/HM");
+        keys(app, {B::start});
+        shown(app, "All");
+        keys(app, {B::a, B::right});
+        assert(screen(app).find("Tutor") == std::string::npos);
+        keys(app, {B::b, B::b, B::b, B::r, B::a, B::down, B::a});
     }
     constexpr const char* johto[] = {"Gold", "Silver", "Crystal"};
     for(int i = 0; i < 3; ++i)
     {
-        const Pack& game = *compiled::packs[i];
+        const Pack& game = *compiled::packs[i + 3];
         assert(game.game.generation == 2 && game.species.size == 251 && game.moves.size == 251);
         assert(game.types.size == 17 && game.tm_moves.size == 50 && game.hm_moves.size == 7);
         assert(game.dexes[0].entries.count == 251 && game.dexes[1].entries.count == 251);

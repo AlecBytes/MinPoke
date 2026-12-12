@@ -76,7 +76,7 @@ def main():
         manifest.write_text(json.dumps(original), encoding="utf-8")
         details.unlink()
         host_test([fixture], root, 1)
-    print("Generation II and III data, pack switching, deterministic generation, and legacy fixture checks passed.")
+    print("Generation I-III data, pack switching, deterministic generation, and legacy fixture checks passed.")
 
 
 if __name__ == "__main__":

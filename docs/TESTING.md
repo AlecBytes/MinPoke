@@ -39,7 +39,7 @@ Run the initial cross-edition catalog and encounter audit with the existing pinn
 python scripts/audit_gen3.py --source .work/pokeapi --extra .work/pokeapi-gba --pokefirered .work/firered-upstream --pokeruby .work/pokeruby --pokeemerald .work/pokeemerald
 ```
 
-Add `--multi-game` to the desktop mGBA command for the default eight-game ROM. The check traverses the selector, regional dexes and Deoxys entries, then checks Chikorita and Magnemite in all three Johto games before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
+Add `--multi-game` to the desktop mGBA command for the default eleven-game ROM. The check traverses the selector, regional dexes and Deoxys entries, then checks Gen I Magnemite, Pikachu, Ekans and Yellow's starter restriction. It checks Chikorita and Magnemite in all three Johto games before returning to FireRed. [Data audit scope and results](FIRERED-DATA.md#generation-iii-expansion-audit)
 
 The clean ARM build at `fe7dd7229633fef7535bbb4bb024f3f88a977795` passed the ROM header and cartridge checks with devkitARM 16.1.0. The linked ROM is 1,001,480 bytes. The ELF reports 30,772 allocated EWRAM bytes and 11,040 allocated IWRAM bytes, excluding live stack peaks and unused heap capacity. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. The downloaded ROM SHA-256 is `ad1afcb27c9d47a9fe8d8a07460441bd65831bbb79e575924b333c7deb3fb79b`. [CI run](https://github.com/AlecBytes/MinPoke/actions/runs/48669222034)
 
@@ -54,3 +54,11 @@ For the [Johto packs](GEN2.md), check the two orders, Eevee?s day/night branches
 ### Eight-game verification
 
 [Build c9012ff](https://github.com/AlecBytes/MinPoke/actions/runs/48892872732) produced two identical 1,422,472-byte ROMs with devkitARM 16.1.0 and Butano 21.10.1. SHA-256 was 13595deb4109b89d8776c86b988f7b8bfd64f69f7b63b1dec6304ea82bd61a0a. ELF allocation was 30,772 bytes EWRAM and 11,040 bytes IWRAM, excluding live stack peaks and unused heap. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes. Desktop mGBA 0.11-212-7a12d6d passed boot, restore and eight-game navigation. Additional checks covered the Crystal tutor, Eevee timing, Route 32 groups and Curse. [Native screenshots](SCREENSHOTS.md#generation-ii-guides)
+
+For the [eleven-game candidate](GEN1.md), compare Magnemite in Red and Gold. Check the starter Pikachu evolution notice and Charizard's Fly compatibility in Yellow. Open Ekans in Red, check Blue's trade notice and return to FireRed. Use the same ROM for all handheld checks and report the model, core, readability and resume behavior.
+
+### Eleven-game verification
+
+[Build 064a5fd](https://github.com/AlecBytes/MinPoke/actions/runs/48908558518) produced two identical 1,607,836-byte ROMs with devkitARM 16.1.0 and Butano 21.10.1. ROM SHA-256 was f01f749b8532d557021174788a11b30eb552d7b2a5f328887d1fe362a2d9ee7d. ELF allocation was 30,772 bytes EWRAM and 11,040 bytes IWRAM, excluding live stack peaks and unused heap. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes.
+
+Desktop mGBA 0.11-212-7a12d6d passed repeated boot, state restore and navigation through all eleven editions, including returning to a fresh FireRed home screen. The test captured 43 screens. [Gen I screenshots](SCREENSHOTS.md#generation-i-guides) [Coverage by edition](GEN1.md#combined-guide-coverage)

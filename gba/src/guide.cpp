@@ -526,7 +526,7 @@ void App::press(Button button)
         }
         if(button == Button::start && p.tab == 1)
         {
-            p.scope = (p.scope + 1) % 5;
+            p.scope = (p.scope + 1) % pack().game.learn_group_count;
             p.selection = p.top = 0;
             return;
         }
@@ -883,8 +883,9 @@ void App::build_rows(Frame& frame, Page& p)
     }
     if(p.view == View::move)
     {
-        frame.put(16, 1, "L Level T TM H HM U Tutor", muted);
-        frame.put(17, 1, "E Egg / known entries only", muted);
+        const bool machines_only = pack().game.learn_group_count == 3;
+        frame.put(16, 1, machines_only ? "L Level T TM H HM" : "L Level T TM H HM U Tutor", muted);
+        frame.put(17, 1, machines_only ? "Known entries only" : "E Egg / known entries only", muted);
     }
     if(p.view == View::area && pack().areas[p.id].access)
     {
@@ -974,9 +975,11 @@ void App::draw(Frame& frame)
         if(species.stats[0])
         {
             const bool single_special = pack().game.stats == StatLayout::single_special;
+            int total = 0;
             for(int i = 0; i < (single_special ? 5 : 6); ++i)
             {
                 const int stat = single_special && i == 4 ? 5 : i;
+                total += species.stats[stat];
                 const int y = 7 + i;
                 const Ink ink = i % 2 ? stripe : body;
                 frame.fill(y, ink);
@@ -985,6 +988,12 @@ void App::draw(Frame& frame)
                 frame.put(y, 13, label, ink);
                 const int blocks = (species.stats[stat] + 14) / 15;
                 for(int j = 0; j < blocks && j < 12; ++j) { frame.put(y, 17 + j, "=", ink); }
+            }
+            if(single_special)
+            {
+                frame.put(13, 1, "Total", muted);
+                Line(label, sizeof(label)).number(total);
+                frame.put(13, 13, label, accent);
             }
         }
         else { frame.put(7, 1, "Base stats unavailable", muted); }
