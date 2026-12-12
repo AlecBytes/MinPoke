@@ -35,3 +35,15 @@ The eight-game ROM runs at 240 by 160. These screenshots come from the [tested c
 | Time and swarms | Tree groups | TM03 |
 | --- | --- | --- |
 | ![Route 32](screenshots/johto/30-route-32.png) | ![Headbutt groups](screenshots/johto/31-headbutt.png) | ![Curse](screenshots/johto/32-curse.png) |
+
+## Generation I guides
+
+[Eleven-game candidate](https://github.com/AlecBytes/MinPoke/actions/runs/48908558518) captured at 240 by 160 using the mGBA libretro core. Magnemite's five displayed stats total 270. Pikachu learns Swift at 26 in Blue and Thunderbolt at 26 in Yellow.
+
+| All eleven editions | Red Magnemite | Red Ekans |
+| --- | --- | --- |
+| ![Game selector](screenshots/kanto/19-gen-iii-selector.png) | ![Single Special and total](screenshots/kanto/33-red-magnemite.png) | ![Route 10 exact slot share](screenshots/kanto/37-red-slots.png) |
+
+| Blue Pikachu | Yellow Pikachu | Yellow Thunder Stone |
+| --- | --- | --- |
+| ![Swift at 26](screenshots/kanto/34-blue-levels.png) | ![Thunderbolt at 26](screenshots/kanto/35-yellow-levels.png) | ![Starter restriction](screenshots/kanto/36-yellow-starter.png) |
