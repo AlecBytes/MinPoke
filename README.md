@@ -4,9 +4,9 @@ An offline Pokémon companion for retro gaming handhelds and Game Boy Advance em
 
 All eleven original English game editions are included in a single standalone GBA ROM.
 
-**[Download MinPoke](https://github.com/AlecBytes/MinPoke/releases)** · [Report an issue](https://github.com/AlecBytes/MinPoke/issues) · [Developer documentation](DEVELOPMENT.md)
+**[Download MinPoke Beta](https://github.com/AlecBytes/MinPoke/releases/tag/v0.2.0-beta.1)** · [All releases](https://github.com/AlecBytes/MinPoke/releases) · [Report an issue](https://github.com/AlecBytes/MinPoke/issues) · [Developer documentation](DEVELOPMENT.md)
 
-> MinPoke is currently in preview. The latest preview supports all eleven games.
+> MinPoke is currently in public beta. All eleven games are supported; feedback and bug reports are welcome.
 
 ## Screenshots
 
@@ -43,7 +43,7 @@ See [Generation I](docs/GEN1.md), [Generation II](docs/GEN2.md), and [Generation
 
 ## Getting started
 
-1. Open [GitHub Releases](https://github.com/AlecBytes/MinPoke/releases) and download the newest preview ZIP.
+1. Open the [beta release](https://github.com/AlecBytes/MinPoke/releases/tag/v0.2.0-beta.1) and download the ROM ZIP from Assets.
 2. Extract `MinPoke.gba`.
 3. Copy it into your handheld's existing GBA ROM library, or open it in a GBA emulator such as mGBA.
 4. Launch MinPoke. It starts in FireRed; choose **Switch Game** on Home to change editions.
@@ -54,7 +54,7 @@ When updating, exit MinPoke, replace the old ROM and launch fresh rather than lo
 
 ### Optional launcher artwork
 
-The current preview includes launcher covers for MinUI and TortOS. Copy the PNG inside `MinUI/.res` to your GBA library's `.res` folder on MinUI, or the PNG inside `TortOS/.media` to its `.media` folder on TortOS.
+The beta includes launcher covers for MinUI and TortOS. Copy the PNG inside `MinUI/.res` to your GBA library's `.res` folder on MinUI, or the PNG inside `TortOS/.media` to its `.media` folder on TortOS.
 
 ## Compatibility
 
