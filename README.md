@@ -1,22 +1,81 @@
 # MinPoke
 
-MinPoke is an offline Game Boy Advance homebrew reference for the original English Pokémon FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver, Crystal, Red, Blue and Yellow. One `MinPoke.gba` contains regional and National Pokédexes, Type Matchups, Moves and Locations for all eleven editions. It starts in FireRed. Select **Switch Game** on Home to change editions. Red, Blue and Yellow use one Kanto order and a single Special stat. [All eleven editions and Gen I checks](docs/GEN1.md) In Johto, use Left to switch between New and Old order. [Generation II coverage and limits](docs/GEN2.md)
+An offline Pokémon companion for retro gaming handhelds and Game Boy Advance emulators. Look up Pokémon, explore moves and evolutions, check type matchups, and find encounters across Generations I–III.
 
-Download the [GBA feedback build](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) for the revision under review. Open `MinPoke.gba` in mGBA or put the same file in each handheld's GBA library. See [installation and testing](docs/TESTING.md), [release candidate instructions](docs/RELEASE.md) and [data coverage](docs/FIRERED-DATA.md).
+All eleven original English game editions are included in a single standalone GBA ROM.
 
-## Build
+**[Download MinPoke](https://github.com/AlecBytes/MinPoke/releases)** · [Report an issue](https://github.com/AlecBytes/MinPoke/issues) · [Developer documentation](DEVELOPMENT.md)
 
-Use C++, Butano 21.10.1 and the GBA development packages from devkitARM. The workflow pins the complete linux/amd64 toolchain image.
+> MinPoke is currently in preview. The latest preview supports all eleven games.
 
-```sh
-git clone --depth 1 --branch 21.10.1 https://github.com/GValiente/butano.git .work/butano
-test "$(git -C .work/butano rev-parse HEAD)" = 67afc034335e2aa873091c6da20d9568984b8d0b
-python3 scripts/compile_guide.py
-make -C gba -j2
-```
+## Screenshots
 
-The ROM is `gba/MinPoke.gba`. The default compiler command builds all eleven editions. Pass `--pack PATH` to build a specific pack or repeat it to compile several packs into one ROM. The first path sets the initial game. [Architecture](docs/ARCHITECTURE.md) · [References and notices](docs/REFERENCES.md)
+| Home | Game selection |
+| --- | --- |
+| ![MinPoke home menu](docs/screenshots/01-home.png) | ![Selector with all eleven game editions](docs/screenshots/kanto/19-gen-iii-selector.png) |
+| **Pokédex** | **Type matchups** |
+| ![Pokémon stats](docs/screenshots/03-pokedex-stats.png) | ![Generation III type chart](docs/screenshots/07-type-chart.png) |
+| **Moves** | **Locations** |
+| ![Shadow Ball move details](docs/screenshots/08-move-details.png) | ![Route 1 encounters](docs/screenshots/11-location-encounters.png) |
 
-The base data and Python importer carry forward PR #15 at `0853dbbce5c287a67c085734e60840039c9b2039`. The Rust, SDL and MinUI PAK files are legacy. [Historical build notes](docs/MINUI-DEVELOPMENT.md)
+[View more screenshots](docs/SCREENSHOTS.md)
 
-MinPoke uses [GPLv3](LICENSE). Pokémon names identify the original game and its reference entries. MinPoke is an independent project.
+## Features
+
+- Searchable regional and National Pokédexes with sorting and type filters.
+- Pokémon stats, evolution requirements, learnsets, and defensive type matchups.
+- Generation-specific type charts and offensive and defensive matchups.
+- Move details, TM/HM lists, and compatible Pokémon.
+- Locations, known wild encounters, and version availability notes.
+- Controller-friendly navigation and offline operation.
+
+## Supported games
+
+| Generation | Games |
+| --- | --- |
+| I | Red, Blue, Yellow |
+| II | Gold, Silver, Crystal |
+| III | Ruby, Sapphire, Emerald, FireRed, LeafGreen |
+
+MinPoke uses the rules and data for the selected game, not the latest Pokémon generation. Generation I uses a single Special stat; the Johto games include both New and Old Pokédex orders.
+
+See [Generation I](docs/GEN1.md), [Generation II](docs/GEN2.md), and [Generation III](docs/FIRERED-DATA.md) for detailed coverage and known limitations. Pokédex membership does not necessarily mean a Pokémon can be caught in that edition.
+
+## Getting started
+
+1. Open [GitHub Releases](https://github.com/AlecBytes/MinPoke/releases) and download the newest preview ZIP.
+2. Extract `MinPoke.gba`.
+3. Copy it into your handheld's existing GBA ROM library, or open it in a GBA emulator such as mGBA.
+4. Launch MinPoke. It starts in FireRed; choose **Switch Game** on Home to change editions.
+
+No Pokémon game ROM, internet connection, or separate MinPoke installation is required. Use your emulator's normal controls to launch and exit.
+
+When updating, exit MinPoke, replace the old ROM and launch fresh rather than loading an earlier save state.
+
+### Optional launcher artwork
+
+The current preview includes launcher covers for MinUI and TortOS. Copy the PNG inside `MinUI/.res` to your GBA library's `.res` folder on MinUI, or the PNG inside `TortOS/.media` to its `.media` folder on TortOS.
+
+## Compatibility
+
+MinPoke runs as a GBA ROM, rather than a firmware-specific app.
+
+| Platform | Status |
+| --- | --- |
+| Desktop mGBA | Tested across all eleven editions |
+| Miyoo Mini Plus (MinUI) | Target device; individual hardware checks pending |
+| Miyoo Mini Flip MY285 (MinUI) | Target device; individual hardware checks pending |
+| GKD Pixel 2 (TortOS) | Target device; individual hardware checks pending |
+| Other GBA emulators and handhelds | May work; not yet verified |
+
+See the [handheld installation and testing guide](docs/TESTING.md) for library paths, core selection and troubleshooting.
+
+If you encounter a problem, [open an issue](https://github.com/AlecBytes/MinPoke/issues) with your device, firmware, emulator/core, MinPoke version, and steps to reproduce it.
+
+## Development
+
+Want to build MinPoke from source or contribute? See [DEVELOPMENT.md](DEVELOPMENT.md) for setup, build instructions, architecture, testing, and release procedures.
+
+## License and disclaimer
+
+MinPoke is licensed under [GPLv3](LICENSE). It is an independent fan project and is not affiliated with Nintendo, Game Freak, or The Pokémon Company. Pokémon names identify the original games and their reference entries. See [references and notices](docs/REFERENCES.md) for source attribution.
