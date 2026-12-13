@@ -1,4 +1,8 @@
-# MinPoke
+<h1 align="center">MinPoke</h1>
+
+<p align="center">
+  <img src="imgs/MinPoke_boxArt.webp" alt="MinPoke box art" width="300">
+</p>
 
 An offline Pokémon companion for retro gaming handhelds and Game Boy Advance emulators. Look up Pokémon, explore moves and evolutions, check type matchups, and find encounters across Generations I–III.
 
