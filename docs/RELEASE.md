@@ -12,7 +12,7 @@ If the launcher cannot find the ROM, check the folder tag or GBA shelf and extra
 
 The [GBA workflow](https://github.com/AlecBytes/MinPoke/actions/workflows/gba.yml) builds and checks the candidate on the PR. The candidate version in `CANDIDATE.txt` identifies the source revision. `MinPoke-candidate.zip.sha256` verifies the ZIP and `SHA256SUMS` inside it verifies the ROM. The package contains exact linked section sizes, source, licenses, and install instructions. See the [candidate regression results](RELEASE-TESTS.md) and [native screenshots](RELEASE-SCREENSHOTS.md).
 
-`SOURCE.tar.gz` contains MinPoke and the pinned Butano engine source in separate directories. From the extracted `minpoke` directory, use the pinned devkitARM environment documented in [README](../README.md), run `python3 scripts/compile_guide.py`, then run `make -C gba LIBBUTANO="$PWD/../butano/butano" -j2`. The source bundle includes the Python importers and all five edition packs used in the build.
+`SOURCE.tar.gz` contains MinPoke and the pinned Butano engine source in separate directories. From the extracted `minpoke` directory, use the pinned devkitARM environment documented in [DEVELOPMENT.md](../DEVELOPMENT.md), run `python3 scripts/compile_guide.py`, then run `make -C gba LIBBUTANO="$PWD/../butano/butano" -j2`. The source bundle includes the Python importers and all five edition packs used in the build.
 
 Before publishing, review the device checklist, record model and firmware/core for each result, confirm the release version with the owner, then publish the approved candidate archive and its checksum with the release notes. The CI workflow produces review artifacts. The owner chooses the final version and whether to tag and publish.
 
