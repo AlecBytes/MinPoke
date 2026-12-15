@@ -62,3 +62,18 @@ For the [eleven-game candidate](GEN1.md), compare Magnemite in Red and Gold. Che
 [Build 064a5fd](https://github.com/AlecBytes/MinPoke/actions/runs/48908558518) produced two identical 1,607,836-byte ROMs with devkitARM 16.1.0 and Butano 21.10.1. ROM SHA-256 was f01f749b8532d557021174788a11b30eb552d7b2a5f328887d1fe362a2d9ee7d. ELF allocation was 30,772 bytes EWRAM and 11,040 bytes IWRAM, excluding live stack peaks and unused heap. Background VRAM uses 27,136 bytes and palette RAM uses 32 bytes.
 
 Desktop mGBA 0.11-212-7a12d6d passed repeated boot, state restore and navigation through all eleven editions, including returning to a fresh FireRed home screen. The test captured 43 screens. [Gen I screenshots](SCREENSHOTS.md#generation-i-guides) [Coverage by edition](GEN1.md#combined-guide-coverage)
+
+### Move source verification
+
+[Build ad24b18](https://github.com/AlecBytes/MinPoke/actions/runs/49605301714) produced two identical 1,658,004-byte ROMs with devkitARM 16.1.0 and Butano 21.10.1, 50,168 bytes larger than the eleven-game candidate above. ROM SHA-256 was 531517555efd59a4d02a4c3407ccedc7984f1fcf517119e9dbc02e55c018139a. ELF allocation (30,772 bytes EWRAM, 11,040 bytes IWRAM), background VRAM (27,136 bytes) and palette RAM (32 bytes) are unchanged. Live stack peaks were not measured.
+
+Host tests passed on Windows GCC and in Linux CI, and the [source audit](MOVE-SOURCES.md) matched every entry to its pinned reference in all eleven editions. Desktop mGBA 0.11-199-0756cfb passed repeated boot, state restore and navigation, with every transition visible two frames after input. The test captured 57 screens. [Native screenshots](SCREENSHOTS.md#where-to-obtain-moves)
+
+Handheld checks for this build are pending on all three models. Copy the ROM as described at the top of this page, then:
+
+1. In FireRed, open **Moves → Giga Drain** and press **Left**. Expect **Celadon Gym**, TM19, one time only. Press **A** for Celadon City, then **B** to return.
+2. Open **Roar** from the TM-only list. Expect a Route 4 item and a repeatable 1000 Pokédollar shop entry. Press **B** and confirm that the list position is kept.
+3. Open **Dive** (HM08 cannot be obtained) and **Tackle** (no machine or tutor, learned by level-up).
+4. Compare **Waterfall** in Ruby (Cave of Origin item) and Emerald (Sootopolis gift).
+5. In Crystal, open **Flamethrower** (Goldenrod tutor) and **Return** (weekly gift).
+6. Report the model, core, scaling, readability and any lag, then save-state resume and a fresh launch.
