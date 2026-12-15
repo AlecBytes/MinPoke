@@ -7,6 +7,7 @@ namespace guide
 constexpr int columns = 30;
 constexpr int screen_rows = 20;
 constexpr int page_rows = 11;
+enum MoveTab { move_info, move_learners, move_sources, move_tab_count };
 
 enum Ink : std::uint8_t { body, banner, muted, selected, accent, warning, footer, stripe };
 
@@ -79,6 +80,8 @@ private:
     Row row(Page& page, int index);
     void grouped_types(int attack, int defend, int second);
     void header(Frame& frame, Page& page);
+    void source_details(Frame& frame, const Page& page);
+    void no_sources(Frame& frame, const Move& move);
     void help(Frame& frame);
     void keyboard(Frame& frame);
     const Pack& pack() const { return *_pack; }

@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "unavailable": {},
+  "sources": {
+    "attract": [
+      {"kind": "gym", "place": "Goldenrod Gym", "area": "goldenrod-city", "detail": "Defeat Whitney.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "blizzard": [
+      {"kind": "coins", "place": "Goldenrod Game Corner", "area": "goldenrod-game-corner", "detail": "Coin Case needed.", "cost": 5500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "curse": [
+      {"kind": "gift", "place": "Celadon Mansion roof", "area": "celadon-city", "detail": "Talk to the man in the roof house at night.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "cut": [
+      {"kind": "gift", "place": "Ilex Forest", "area": "ilex-forest", "detail": "Return the lost Farfetch'd.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "defense-curl": [
+      {"kind": "found", "place": "Mt. Mortar 2F", "area": "mount-mortar-2f-inside", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "detect": [
+      {"kind": "found", "place": "Lake of Rage", "area": "lake-of-rage", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "trade", "place": "Time Capsule trade", "area": null, "detail": "Nidoran♀ and Nidoran♂ caught in Gen I hold TM43.", "cost": 0, "currency": null, "repeat": "repeatable"}
+    ],
+    "dig": [
+      {"kind": "found", "place": "National Park", "area": "national-park", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "double-team": [
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 1500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "dragon-breath": [
+      {"kind": "gym", "place": "Dragon's Den B1F", "area": "dragons-den-b1f", "detail": "Defeat Clair, then get the Dragon Fang in the den.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "gym", "place": "Blackthorn Gym", "area": "blackthorn-city", "detail": "Talk to Clair here if your Pack was full in the den.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dream-eater": [
+      {"kind": "gift", "place": "Viridian City", "area": "viridian-city", "detail": "Talk to the sleepy fisher.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dynamic-punch": [
+      {"kind": "gym", "place": "Cianwood Gym", "area": "cianwood-city", "detail": "Defeat Chuck.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "earthquake": [
+      {"kind": "found", "place": "Victory Road", "area": "victory-road", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "endure": [
+      {"kind": "found", "place": "Burned Tower B1F", "area": "burned-tower-b1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fire-blast": [
+      {"kind": "coins", "place": "Goldenrod Game Corner", "area": "goldenrod-game-corner", "detail": "Coin Case needed.", "cost": 5500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "fire-punch": [
+      {"kind": "shop", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "flash": [
+      {"kind": "gift", "place": "Sprout Tower 3F", "area": "sprout-tower-3f", "detail": "Defeat Sage Li.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fly": [
+      {"kind": "gift", "place": "Cianwood City", "area": "cianwood-city", "detail": "Defeat Chuck, then talk to his wife.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "frustration": [
+      {"kind": "gift", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "Sunday: lead with a Pokemon below 50 happiness.", "cost": 0, "currency": null, "repeat": "weekly"}
+    ],
+    "fury-cutter": [
+      {"kind": "gym", "place": "Azalea Gym", "area": "azalea-town", "detail": "Defeat Bugsy.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "giga-drain": [
+      {"kind": "gym", "place": "Celadon Gym", "area": "celadon-city", "detail": "Defeat Erika.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "headbutt": [
+      {"kind": "gift", "place": "Ilex Forest", "area": "ilex-forest", "detail": "Talk to the Headbutt man.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "Sold after the Headbutt gift in Ilex Forest.", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "hidden-power": [
+      {"kind": "gift", "place": "Lake of Rage house", "area": "lake-of-rage", "detail": "Talk to the man inside.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 3F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "hyper-beam": [
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 7500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "ice-punch": [
+      {"kind": "shop", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"},
+      {"kind": "trade", "place": "Time Capsule trade", "area": null, "detail": "Goldeen, Horsea, Krabby and Staryu caught in Gen I hold TM33.", "cost": 0, "currency": null, "repeat": "repeatable"}
+    ],
+    "icy-wind": [
+      {"kind": "gym", "place": "Mahogany Gym", "area": null, "detail": "Defeat Pryce.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "iron-tail": [
+      {"kind": "gym", "place": "Olivine Gym", "area": "olivine-city", "detail": "Defeat Jasmine.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mud-slap": [
+      {"kind": "gym", "place": "Violet Gym", "area": "violet-city", "detail": "Defeat Falkner.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "nightmare": [
+      {"kind": "gift", "place": "Route 31", "area": "route-31", "detail": "Deliver Kenya with its mail to the sleepy man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "protect": [
+      {"kind": "shop", "place": "Celadon Dept Store 3F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "psych-up": [
+      {"kind": "trade", "place": "Time Capsule trade", "area": null, "detail": "Abra caught in Red, Blue or Yellow hold TM09.", "cost": 0, "currency": null, "repeat": "repeatable"}
+    ],
+    "psychic": [
+      {"kind": "gift", "place": "Mr. Psychic's, Saffron", "area": null, "detail": "Talk to Mr. Psychic.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 3500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "rain-dance": [
+      {"kind": "found", "place": "Slowpoke Well B2F", "area": "slowpoke-well-b2f", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 3F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "rest": [
+      {"kind": "found", "place": "Ice Path B2F", "area": "ice-path-b2f-blackthorn-side", "detail": "Blackthorn side.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "return": [
+      {"kind": "gift", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "Sunday: lead with a Pokemon that has 150+ happiness.", "cost": 0, "currency": null, "repeat": "weekly"}
+    ],
+    "roar": [
+      {"kind": "gift", "place": "Route 32", "area": "route-32", "detail": "Talk to the Roar man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-smash": [
+      {"kind": "gift", "place": "Route 36", "area": "route-36", "detail": "Clear Sudowoodo first.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "Sold after the Rock Smash gift on Route 36.", "cost": 1000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "rollout": [
+      {"kind": "found", "place": "Route 35", "area": "route-35", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sandstorm": [
+      {"kind": "gift", "place": "Route 27 house", "area": "route-27", "detail": "Lead with a Pokemon that has 150+ happiness.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 3F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "shadow-ball": [
+      {"kind": "gym", "place": "Ecruteak Gym", "area": "ecruteak-city", "detail": "Defeat Morty.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sleep-talk": [
+      {"kind": "found", "place": "Goldenrod Warehouse", "area": "goldenrod-city", "detail": "Underground. Past the Basement Key door.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sludge-bomb": [
+      {"kind": "gift", "place": "Route 43 gate", "area": "route-43", "detail": "Talk to the guard after Team Rocket leaves.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "snore": [
+      {"kind": "found", "place": "Dark Cave, Blackthorn side", "area": "dark-cave-blackthorn-entrance", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "gift", "place": "Moomoo Farm, Route 39", "area": "route-39", "detail": "Heal the sick Miltank first.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "solar-beam": [
+      {"kind": "found", "place": "Route 27", "area": "route-27", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "steel-wing": [
+      {"kind": "found", "place": "Rock Tunnel 1F", "area": "rock-tunnel-1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "gift", "place": "Route 28 house", "area": "route-28", "detail": "Talk to the celebrity inside.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "strength": [
+      {"kind": "gift", "place": "Olivine Cafe", "area": "olivine-city", "detail": "Talk to the sailor.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sunny-day": [
+      {"kind": "gift", "place": "Goldenrod Radio Tower 3F", "area": "goldenrod-city", "detail": "Clear Team Rocket from the tower first.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 3F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "surf": [
+      {"kind": "gift", "place": "Dance Theater, Ecruteak", "area": "ecruteak-city", "detail": "Defeat all five Kimono Girls.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "swagger": [
+      {"kind": "found", "place": "Olivine Lighthouse 5F", "area": "olivine-city", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sweet-scent": [
+      {"kind": "gift", "place": "Ilex Forest north gate", "area": "route-34", "detail": "Talk to the teacher.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "swift": [
+      {"kind": "found", "place": "Union Cave B1F", "area": "union-cave-b1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thief": [
+      {"kind": "found", "place": "Rocket Base B2F", "area": "rocket-base-b2f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder": [
+      {"kind": "coins", "place": "Goldenrod Game Corner", "area": "goldenrod-game-corner", "detail": "Coin Case needed.", "cost": 5500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "thunder-punch": [
+      {"kind": "shop", "place": "Goldenrod Dept Store 5F", "area": "goldenrod-dept-store-5f", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "toxic": [
+      {"kind": "gym", "place": "Fuchsia Gym", "area": "fuchsia-city", "detail": "Defeat Janine.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "waterfall": [
+      {"kind": "found", "place": "Ice Path 1F", "area": "ice-path-1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "whirlpool": [
+      {"kind": "gift", "place": "Rocket Base B2F", "area": "rocket-base-b2f", "detail": "Lance gives it after the Electrode are beaten.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "zap-cannon": [
+      {"kind": "gift", "place": "Power Plant", "area": null, "detail": "Return the Machine Part to the manager.", "cost": 0, "currency": null, "repeat": "once"}
+    ]
+  }
+}

@@ -16,6 +16,8 @@ All three editions use six values. Magnemite is Electric/Steel with 95 Special A
 
 The importer compares complete learn tuples after sorting Muk and collapsing Seaking's duplicate starting Tail Whip. Gold and Silver exclude seven records that could not be inherited in these editions (Staryu's three egg moves, Charm for Bulbasaur, Oddish and Snorlax, and Lovely Kiss for Smoochum). [Breeding notes](https://github.com/pret/pokecrystal/blob/96e5274b540c3b7f82be6622c18b6c419ea81f72/data/pokemon/egg_moves.asm) Egg compatibility does not list parent chains. Special gifts such as the Odd Egg are described at their locations. The learn filters cover ordinary level, TM/HM, egg and tutor compatibility. They exclude event moves and moves carried through the Time Capsule.
 
+TM, HM and tutor locations, prices and conditions are listed in [move sources](MOVE-SOURCES.md).
+
 ## Location limits
 
 Land slots are split by morning, day and night. Surf, rod and swarm tables remain separate. Morning and day share fishing slots. Rates are nominal percentages conditional on a method encounter, independent of the chance to trigger an encounter. Duplicate species at distinct levels retain distinct rows. Headbutt common and rare tables are distinct. Gold and Silver ignore the unused city set, as [the engine check](https://github.com/pret/pokegold/blob/5141f8d2348550609e7a9d181fb4c82007254805/engine/events/treemons.asm) requires. Fishing groups are matched to surf maps. Tree coordinates, collision-level reachability, story flags, detailed puzzle requirements, every phone trigger and individual roamer odds remain unverified. The guide flags incomplete access rules. Unspecified rates and trade levels are unknown.

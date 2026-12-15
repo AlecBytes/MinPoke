@@ -9,7 +9,7 @@ constexpr int key_columns = 7;
 constexpr int key_count = sizeof(keys) - 1;
 constexpr const char* home_names[] = {"Pok\x81" "dex", "Type Matchups", "Moves", "Locations", "Controls", "Switch Game"};
 constexpr const char* home_notes[] = {
-    "Species and evolutions", "Offense and defense", "Move values and compatibility",
+    "Species and evolutions", "Offense and defense", "Values, learners and where to obtain TMs and tutors",
     "Areas and encounter methods", "Buttons and search", "Choose another guide",
 };
 constexpr View destinations[] = {View::dex, View::types, View::moves, View::locations, View::help, View::games};
@@ -17,6 +17,12 @@ constexpr const char* move_order_labels[] = {"A-Z", "Catalog order", "TM moves o
 constexpr int move_order_count = sizeof(move_order_labels) / sizeof(move_order_labels[0]);
 constexpr const char* tabs[] = {"Overview", "Learnset", "Evolution", "Defense", "Locations"};
 constexpr const char* methods[] = {"Start", "TM", "HM", "Tutor", "Egg"};
+constexpr const char* source_labels[] = {"Gym", "Item", "Hidden", "Gift", "Shop", "Coins", "Tutor", "Pickup", "Prize", "Trade"};
+constexpr const char* source_names[] = {
+    "Gym reward", "Ground item", "Hidden item", "Gift", "Shop", "Game Corner", "Move tutor", "Pickup ability", "Prize", "Held in a trade",
+};
+constexpr const char* repeat_names[] = {"Repeat unknown", "One time only", "Repeatable", "Once per week"};
+constexpr const char* currencies[] = {"", " Pok\x81" "dollars", " coins", " Battle Points"};
 constexpr const char* learn_groups[] = {"All", "Level-up", "TM/HM", "Tutor", "Egg"};
 constexpr const char* categories[] = {"Status", "Physical", "Special", "Varies by type", "Unknown"};
 constexpr const char* value_names[] = {"Unknown", "", "N/A", "Variable", "Fixed damage", "Never misses", "One-hit KO", "No standard roll"};
@@ -292,7 +298,9 @@ int App::count(const Page& p)
     case View::filter: return pack().types.size + 1;
     case View::move_sort: return move_order_count;
     case View::dex: case View::moves: case View::locations: case View::types: return _count;
-    case View::move: return p.tab ? pack().moves[p.id].learners.count : 0;
+    case View::move:
+        return p.tab == move_learners ? pack().moves[p.id].learners.count :
+               p.tab == move_sources ? pack().moves[p.id].sources.count : 0;
     case View::area: return pack().areas[p.id].methods.count;
     case View::method: return pack().methods[p.id].encounters.count;
     case View::encounter: return 2;
@@ -342,6 +350,13 @@ void App::select_game(int index)
 
 void App::activate(Page& p)
 {
+    if(p.view == View::move && p.tab == move_sources && !count(p))
+    {
+        // Without a machine or tutor, the learners are the only way to get the move.
+        p.tab = move_learners;
+        p.selection = p.top = 0;
+        return;
+    }
     if(!count(p)) { return; }
     const Row item = row(p, p.selection);
     switch(p.view)
@@ -369,7 +384,10 @@ void App::activate(Page& p)
     case View::area: open(View::method, item.id); break;
     case View::method: open(View::encounter, item.id); break;
     case View::encounter: open(p.selection == 0 ? View::pokemon : View::area, item.id); break;
-    case View::move: open(View::pokemon, item.id); break;
+    case View::move:
+        if(p.tab == move_learners) { open(View::pokemon, item.id); }
+        else if(item.id != none) { open(View::area, item.id); }
+        break;
     case View::pokemon:
         if(p.tab == 1) { open(View::move, item.id); }
         if(p.tab == 2) { p.id = item.id; p.selection = p.top = 0; }
@@ -533,7 +551,7 @@ void App::press(Button button)
     }
     if(p.view == View::move && (button == Button::left || button == Button::right || button == Button::start))
     {
-        p.tab ^= 1;
+        p.tab = (p.tab + (button == Button::left ? move_tab_count - 1 : 1)) % move_tab_count;
         p.selection = p.top = 0;
         return;
     }
@@ -617,6 +635,14 @@ Row App::row(Page& p, int index)
     }
     case View::move:
     {
+        if(p.tab == move_sources)
+        {
+            const Source& source = pack().sources[pack().moves[p.id].sources.first + index];
+            output.id = source.area;
+            title.add(pack().text(source.place));
+            right.add(source_labels[source.kind]);
+            break;
+        }
         const Learner& learner = pack().learners[pack().moves[p.id].learners.first + index];
         species_label(learner.species, number(learner.species));
         constexpr const char* marks[] = {"L", "T", "H", "U", "E"};
@@ -720,8 +746,12 @@ void App::header(Frame& frame, Page& p)
     }
     case View::move:
         heading.add(pack().text(pack().moves[p.id].name));
-        subtitle.add(p.tab ? "Known compatible species" : "Move data");
-        hint = p.tab ? "A Species </> Info L/R Page" : "</> Learners      B Back";
+        subtitle.add(p.tab == move_learners ? "Known compatible species" :
+                     p.tab == move_sources ? "Where to Obtain" : "Move data");
+        if(p.tab == move_info) { hint = "< Obtain  > Learners  B Back"; }
+        else if(p.tab == move_learners) { hint = "A Species </> Tabs L/R Page"; }
+        else if(!count(p)) { hint = "A Learners  </> Tabs  B Back"; }
+        else { hint = row(p, p.selection).id != none ? "A Area  </> Tabs  B Back" : "</> Tabs  B Back"; }
         break;
     case View::area:
     {
@@ -781,6 +811,11 @@ void App::header(Frame& frame, Page& p)
 void App::build_rows(Frame& frame, Page& p)
 {
     const int total = count(p);
+    if(!total && p.view == View::move && p.tab == move_sources)
+    {
+        no_sources(frame, pack().moves[p.id]);
+        return;
+    }
     if(list_view(p.view))
     {
         if(p.view != View::locations)
@@ -850,6 +885,11 @@ void App::build_rows(Frame& frame, Page& p)
         wrapped(frame, 16, home_notes[p.selection], accent);
         return;
     }
+    if(p.view == View::move && p.tab == move_sources)
+    {
+        source_details(frame, p);
+        return;
+    }
     char summary[30];
     Line display(summary, sizeof(summary));
     display.number(p.selection + 1).add('/').number(total);
@@ -909,13 +949,63 @@ void App::build_rows(Frame& frame, Page& p)
     }
 }
 
+void App::source_details(Frame& frame, const Page& p)
+{
+    const Move& move = pack().moves[p.id];
+    const Source& source = pack().sources[move.sources.first + p.selection];
+    int y = 5 + move.sources.count;
+    frame.put(y++, 1, pack().text(source.place), accent, 28);
+    char label[65];
+    Line(label, sizeof(label)).add(source_names[source.kind]).add(" / ").add(repeat_names[source.repeat]);
+    frame.put(y++, 1, label, body, 28);
+    Line price(label, sizeof(label));
+    if(source.kind != std::uint8_t(SourceKind::tutor)) { price.machine(move.machine); }
+    if(source.cost)
+    {
+        if(price.size) { price.add("  "); }
+        price.number(source.cost).add(currencies[source.currency]);
+    }
+    if(price.size) { frame.put(y++, 1, label, body, 28); }
+    wrapped(frame, y, pack().text(source.detail), muted, 3);
+    Line area(label, sizeof(label));
+    if(source.area != none) { area.add("Area: ").add(pack().text(pack().areas[source.area].name)); }
+    else { area.add("No linked area page"); }
+    wrapped(frame, 17, label, source.area != none ? accent : muted);
+}
+
+void App::no_sources(Frame& frame, const Move& move)
+{
+    if(!pack().game.sources_verified)
+    {
+        wrapped(frame, 5, "Source data missing. Nothing is verified for this pack.", warning);
+        return;
+    }
+    if(move.no_source)
+    {
+        wrapped(frame, 5, pack().text(move.no_source), warning, 3);
+        return;
+    }
+    wrapped(frame, 5, "No TM, HM or move tutor teaches this in this edition.", muted);
+    int known = 0;
+    for(int i = 0; i < move.learners.count; ++i) { known |= pack().learners[move.learners.first + i].methods; }
+    if(!known)
+    {
+        frame.put(8, 1, "No verified learners", muted);
+        return;
+    }
+    frame.put(8, 1, "Pok\x81" "mon learn it by:", body);
+    int y = 9;
+    if(known & (1 << level_up)) { frame.put(y++, 2, "Level-up", accent); }
+    if(known & (1 << egg)) { frame.put(y, 2, "Breeding (Egg move)", accent); }
+}
+
 void App::help(Frame& frame)
 {
     constexpr const char* help_lines[] = {
         "D-pad       Move or change", "A / B       Open / back", "L / R       Page lists",
         "", "Start       Find in lists", "Select      Type filter",
         "Search A    Add character", "Select      Delete character", "L           Clear query",
-        "B/Start/R   View results", "", "Species </> Tabs", "L/R         Evolution family",
+        "B/Start/R   View results", "", "Details </> Tabs", "L/R         Evolution family",
         "Start       Learn method", "Home        Switch Game", "Exit from the emulator menu.",
     };
     const int controls = _packs.size > 1 ? 15 : 14;
@@ -1026,6 +1116,7 @@ void App::draw(Frame& frame)
         {
             frame.put(17, 1, "Category follows type", accent);
         }
+        frame.put(18, 1, "Where to Obtain: press Left", muted);
         return;
     }
     collect(p);

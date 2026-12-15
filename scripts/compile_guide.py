@@ -15,6 +15,10 @@ METHODS = ("level-up", "tm", "hm", "tutor", "egg")
 HM_OFFSET = 100
 CATEGORIES = ("status", "physical", "special", "varies", "unknown")
 VALUES = ("missing", "numeric", "inapplicable", "variable", "fixed_damage", "never_miss", "one_hit_ko", "no_standard_roll")
+SOURCE_KINDS = ("gym", "found", "hidden", "gift", "shop", "coins", "tutor", "pickup", "prize", "trade")
+CURRENCIES = (None, "money", "coins", "bp")
+REPEATS = ("unknown", "once", "repeatable", "weekly")
+SOURCE_ROWS = 6  # The move page shows every source above the selected details.
 GLYPHS = {"♀": 127, "♂": 128, "é": 129, "’": 39, "–": 45, "—": 45}
 
 
@@ -55,6 +59,19 @@ def add_range(table, records):
     return [begin, len(table) - begin]
 
 
+def wrapped_lines(label, width=28):
+    """Count lines with the same word wrapping as the cartridge."""
+    count = 0
+    while label:
+        size = len(label)
+        if size > width:
+            size = label.rfind(" ", 17, width + 1)
+            size = width if size < 0 else size
+        label = label[size:].removeprefix(" ")
+        count += 1
+    return count
+
+
 def evolution_label(condition):
     kind = condition["kind"]
     label = {
@@ -75,8 +92,10 @@ def compile_pack(directory):
     catalog = load(directory, "pokemon")
     details = load(directory, "details", {})
     extra = load(directory, "guide", {})
+    acquisition = load(directory, "sources")
     require("details" not in manifest["sections"] or details, "Missing declared detail section")
     require(not extra or extra["schema_version"] == 1, "Unsupported guide supplement version")
+    require(acquisition is None or acquisition["schema_version"] == 1, "Unsupported source table version")
     species = catalog["species"]
     species_id = index(species)
     require(0 < len(species) <= 512, "Species count outside UI capacity")
@@ -113,7 +132,8 @@ def compile_pack(directory):
             "Unsupported learn groups")
     game = [text(game_id), text(banner_label), text(manifest["game_version"]),
             text(manifest["language"]), text(manifest["data_revision"]), generation,
-            f"StatLayout::{layout}", f"MoveSplit::{split}", text(extra.get("tutor_note", "")), len(learn_groups) + 1]
+            f"StatLayout::{layout}", f"MoveSplit::{split}", text(extra.get("tutor_note", "")), len(learn_groups) + 1,
+            "false" if acquisition is None else "true"]
     types = [text(row["name"]) for row in type_rows]
     matrix = extra.get("matrix", {})
     if matrix:
@@ -174,7 +194,23 @@ def compile_pack(directory):
             reverse = learns_by_move[mid]
             reverse[sid] = reverse.get(sid, 0) | (1 << method_id)
 
-    learners, move_rows = [], []
+    raw_sources = acquisition["sources"] if acquisition else {}
+    no_source = acquisition["unavailable"] if acquisition else {}
+    area_ids = index(extra.get("areas", []))
+    require(set(raw_sources) | set(no_source) <= set(move_ids), "Unknown move in source table")
+    require(not set(raw_sources) & set(no_source), "Unavailable move has sources")
+
+    def source_row(key, row):
+        kind, currency = SOURCE_KINDS.index(row["kind"]), CURRENCIES.index(row["currency"])
+        require(0 < len(row["place"]) <= 28, f"Source place must fit one line: {key}")
+        require(wrapped_lines(row["detail"]) <= 3, f"Source detail exceeds three lines: {key}")
+        cost = bounded(row["cost"], 0, 9999)
+        require(bool(cost) == bool(currency), f"Cost and currency disagree: {key}")
+        require(row["kind"] not in ("shop", "coins") or cost, f"Missing price: {key}")
+        area = 65535 if row["area"] is None else area_ids[row["area"]]
+        return [text(row["place"]), text(row["detail"]), area, cost, kind, currency, REPEATS.index(row["repeat"])]
+
+    learners, move_rows, sources = [], [], []
     for key, move in moves.items():
         move_type = move.get("type_id")
         require(move_type in type_id or move_type in ("unknown", None), f"Unknown move type: {move_type}")
@@ -187,10 +223,21 @@ def compile_pack(directory):
         require(power_kind != "numeric" or power, f"Missing power for {key}")
         require(accuracy_kind != "numeric" or accuracy, f"Missing accuracy for {key}")
         reverse = sorted(learns_by_move[move_ids[key]].items(), key=lambda item: numbers[item[0]])
+        records = raw_sources.get(key, [])
+        kinds = {row["kind"] == "tutor" for row in records}
+        taught = any(methods & (1 << METHODS.index("tutor")) for _, methods in reverse)
+        bounded(len(records), 1 if key in raw_sources else 0, SOURCE_ROWS)
+        if acquisition and key not in no_source:
+            require(kinds == {tutor for tutor, present in ((False, key in machine_by_move), (True, taught)) if present},
+                    f"Source coverage differs from compatibility: {key}")
+        require(key not in no_source or 0 < len(no_source[key]) and wrapped_lines(no_source[key]) <= 3
+                and key in machine_by_move, f"Invalid unavailable machine: {key}")
         move_rows.append([text(move["name"]), type_id.get(move_type, 255),
                           CATEGORIES.index(category), pp, power, accuracy, VALUES.index(power_kind),
                           VALUES.index(accuracy_kind), machine_by_move.get(key, 0),
-                          add_range(learners, reverse)])
+                          add_range(learners, reverse),
+                          add_range(sources, [source_row(key, row) for row in records]),
+                          text(no_source.get(key, ""))])
 
     neighbors = defaultdict(set)
     by_species = defaultdict(list)
@@ -269,6 +316,7 @@ def compile_pack(directory):
     tables = [
         ("Species", "species", species_rows), ("Move", "moves", move_rows),
         ("Learn", "learns", learns), ("Learner", "learners", learners),
+        ("Source", "sources", sources),
         ("Evolution", "evolutions", evolutions), ("Id", "families", families),
         ("Id", "species_encounters", species_encounters),
         ("Id", "species_az", sorted(range(len(species)), key=lambda i: (species[i]["name"].casefold(), numbers[i]))),

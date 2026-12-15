@@ -1,0 +1,20 @@
+{
+  "revisions": {
+    "pokered": "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
+    "pokeyellow": "b452f2ab07185075140061c5084ab866d5e4a794",
+    "pokegold": "5141f8d2348550609e7a9d181fb4c82007254805",
+    "pokecrystal": "96e5274b540c3b7f82be6622c18b6c419ea81f72",
+    "pokeruby": "5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f",
+    "pokeemerald": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516",
+    "pokefirered": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+  },
+  "sha256": {
+    "pokered": "1e629ef3858829a2a229eed5d5d6a253275cf6704b3de6f1847aec2722564722",
+    "pokeyellow": "f94bc0eaa0840631020cb17429ebd1bf72cad3bc3bad1a4546252c84017ef7d0",
+    "pokegold": "392631657bd9a47f5d1d57eff2be54459f31328cd2693782f521b41dadad1efb",
+    "pokecrystal": "2473924ca05a5c42e9e058271ccb5902b415790a486935a3890ac7ae7d425918",
+    "pokeruby": "f0a4686255f6e743923caef572a22497dae5ee4c1bfee7927a0e7bc38bec5044",
+    "pokeemerald": "25cfb5b1790345a3f13a814e6ce8df6aebc6ae5e2d9a11de7270a89210693462",
+    "pokefirered": "3dce1703c80307692edf5aa1183c55f3fffbc48ce323b4e9cc70fda1fb4a5e0d"
+  }
+}

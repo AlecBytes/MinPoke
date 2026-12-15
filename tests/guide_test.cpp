@@ -42,6 +42,28 @@ void shown(App& app, const char* text)
     }
 }
 
+void hidden(App& app, const char* text) { assert(screen(app).find(text) == std::string::npos); }
+
+// Search for one move from Home, then open its Where to Obtain tab.
+[[maybe_unused]] void sources(App& app, const char* query)
+{
+    constexpr const char* alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.'";
+    while(app.depth()) { app.press(B::b); }
+    for(int i = 0; i < 6; ++i) { app.press(B::up); }
+    keys(app, {B::down, B::down, B::a, B::start});
+    int cursor = 0;
+    for(const char* letter = query; *letter; ++letter)
+    {
+        const int target = int(std::strchr(alphabet, *letter) - alphabet);
+        for(; cursor < target; ++cursor) { app.press(B::right); }
+        for(; cursor > target; --cursor) { app.press(B::left); }
+        app.press(B::a);
+    }
+    keys(app, {B::start, B::a, B::left});
+    assert(app.current().view == View::move && app.current().tab == move_sources);
+    shown(app, "Where to Obtain");
+}
+
 int type(const char* name)
 {
     for(int i = 0; i < pack.types.size; ++i)
@@ -224,7 +246,106 @@ bool learns(Id sid, const Move& target, int method, int value)
     assert(app.current().view == View::area);
 }
 
+[[maybe_unused]] void test_sources()
+{
+    App app(pack);
+    sources(app, "GIGA DRAIN");
+    for(const char* text : {"Celadon Gym", "Gym reward / One time only", "TM19", "Defeat Erika.", "Area: Celadon City"})
+    {
+        shown(app, text);
+    }
+    const auto gym = screen(app);
+    keys(app, {B::a});
+    assert(app.current().view == View::area);
+    shown(app, "Celadon City");
+    keys(app, {B::b});
+    assert(screen(app) == gym);
+    keys(app, {B::right});
+    shown(app, "Giga Drain");
+    shown(app, "Category");
+    keys(app, {B::right});
+    shown(app, "Known compatible species");
+    keys(app, {B::right});
+    assert(screen(app) == gym);
+    keys(app, {B::b});
+    shown(app, "Find: GIGA DRAIN");
+
+    // A ground item and a shop. The selection survives a visit to the area.
+    sources(app, "ROAR");
+    shown(app, "Ground item / One time only");
+    keys(app, {B::down});
+    shown(app, "Shop / Repeatable");
+    shown(app, "TM05  1000 Pok\x81" "dollars");
+    const auto shop = screen(app);
+    keys(app, {B::a, B::a, B::b, B::b});
+    assert(screen(app) == shop);
+
+    sources(app, "THUNDERBOLT");
+    shown(app, "Game Corner / Repeatable");
+    shown(app, "TM24  4000 coins");
+    sources(app, "FLASH");
+    shown(app, "HM05");
+    shown(app, "Own 10 species");
+    const auto unlinked = screen(app);
+    shown(app, "No linked area page");
+    keys(app, {B::a});
+    assert(screen(app) == unlinked);
+    sources(app, "MIMIC");
+    shown(app, "Move tutor / One time only");
+    shown(app, "Costs one Poke Doll.");
+    hidden(app, "TM");
+
+    // Three empty states stay distinct.
+    sources(app, "DIVE");
+    shown(app, "HM08 cannot be obtained in");
+    sources(app, "TACKLE");
+    shown(app, "No TM, HM or move tutor");
+    shown(app, "Level-up");
+    hidden(app, "cannot be obtained");
+    keys(app, {B::a});
+    assert(app.current().view == View::move && app.current().tab == move_learners);
+    shown(app, "Known compatible species");
+}
+
 #if TEST_FIXTURE == 4
+void test_edition_sources(App& app, const Pack& game)
+{
+    assert(game.game.sources_verified);
+    for(int i = 0; i < game.moves.size; ++i)
+    {
+        const Move& move = game.moves[i];
+        int known = 0;
+        for(int j = 0; j < move.learners.count; ++j) { known |= game.learners[move.learners.first + j].methods; }
+        const bool taught = move.machine || (known & (1 << tutor));
+        assert(taught == (move.sources.count || move.no_source));
+        for(int j = 0; j < move.sources.count; ++j)
+        {
+            const Source& source = game.sources[move.sources.first + j];
+            assert(source.area == none || source.area < game.areas.size);
+        }
+    }
+    const std::string name = game.text(game.game.label);
+    struct { const char* edition; const char* move; const char* expected; } cases[] = {
+        {"LeafGreen", "GIGA DRAIN", "Defeat Erika."}, {"LeafGreen", "DIVE", "HM08 cannot be obtained in"},
+        {"Ruby", "WATERFALL", "Cave of Origin B3F"}, {"Sapphire", "WATERFALL", "Cave of Origin B3F"},
+        {"Emerald", "WATERFALL", "Talk to Wallace once"}, {"Emerald", "SOFT-BOILED", "16 Battle Points"},
+        {"Emerald", "SWAGGER", "Move tutor / One time only"}, {"Ruby", "SWAGGER", "No TM, HM or move tutor"},
+        {"Emerald", "DOUBLE TEAM", "Hidden item / One time only"}, {"Emerald", "RETURN", "Prof. Cozmo's"},
+        {"Gold", "FLAMETHROWER", "No TM, HM or move tutor"}, {"Crystal", "FLAMETHROWER", "4000 coins"},
+        {"Silver", "FRUSTRATION", "Once per week"}, {"Gold", "PSYCH UP", "Held in a trade / Repeatable"},
+        {"Red", "ICE BEAM", "Fresh Water."}, {"Blue", "MEGA DRAIN", "Celadon Gym"},
+        {"Yellow", "DRAGON RAGE", "3300 coins"},
+    };
+    for(const auto& entry : cases)
+    {
+        if(name != entry.edition) { continue; }
+        sources(app, entry.move);
+        shown(app, entry.expected);
+    }
+    while(app.depth()) { app.press(B::b); }
+    for(int i = 0; i < 6; ++i) { app.press(B::up); }
+}
+
 void test_editions()
 {
     constexpr const char* names[] = {"FireRed", "LeafGreen", "Ruby", "Sapphire", "Emerald"};
@@ -257,6 +378,7 @@ void test_editions()
         }
 
         shown(app, names[game]);
+        test_edition_sources(app, edition);
         keys(app, {B::a, B::a});
         shown(app, game < 2 ? "Bulbasaur" : "Treecko");
         keys(app, {B::right, B::a});
@@ -313,6 +435,7 @@ void test_editions()
         }
         assert(thunderbolt == (i == 2) && fly == (i == 2));
         shown(app, kanto[i]);
+        test_edition_sources(app, game);
         keys(app, {B::a, B::a});
         shown(app, "Special");
         shown(app, "253"); // Bulbasaur: 45 + 49 + 49 + 65 + 45
@@ -346,6 +469,7 @@ void test_editions()
         for(int j = 0; j < game.learns.size; ++j) { tutors += game.learns[j].method == tutor; }
         assert(tutors == (i == 2 ? 220 : 0));
         shown(app, johto[i]);
+        test_edition_sources(app, game);
         keys(app, {B::a, B::a});
         shown(app, "#001 Chikorita");
         keys(app, {B::b, B::left, B::a});
@@ -413,6 +537,11 @@ void test_switching()
 #endif
     keys(app, {B::right});
     shown(app, "No verified locations");
+    if(pack.moves.size)
+    {
+        keys(app, {B::b, B::b, B::down, B::down, B::a, B::a, B::left});
+        shown(app, "Source data missing.");
+    }
 }
 }
 
@@ -427,5 +556,6 @@ int main()
 #else
     test_data();
     test_navigation();
+    test_sources();
 #endif
 }

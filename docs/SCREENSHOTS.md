@@ -47,3 +47,27 @@ The eight-game ROM runs at 240 by 160. These screenshots come from the [tested c
 | Blue Pikachu | Yellow Pikachu | Yellow Thunder Stone |
 | --- | --- | --- |
 | ![Swift at 26](screenshots/kanto/34-blue-levels.png) | ![Thunderbolt at 26](screenshots/kanto/35-yellow-levels.png) | ![Starter restriction](screenshots/kanto/36-yellow-starter.png) |
+
+## Where to obtain moves
+
+Native 240×160 captures from the [tested candidate](https://github.com/AlecBytes/MinPoke/actions/runs/49605301714). See [move sources](MOVE-SOURCES.md) for coverage and limits.
+
+| Move details | Gym reward | Ground item and shop |
+| --- | --- | --- |
+| ![Left opens Where to Obtain](screenshots/sources/08-move-details.png) | ![FireRed Giga Drain from Erika](screenshots/sources/38-obtain-gym.png) | ![FireRed Roar sources](screenshots/sources/40-obtain-shop.png) |
+
+| Coins | HM gift | One-time tutor |
+| --- | --- | --- |
+| ![FireRed Thunderbolt prize](screenshots/sources/41-obtain-coins.png) | ![FireRed Surf](screenshots/sources/42-obtain-hm.png) | ![FireRed Mimic](screenshots/sources/43-obtain-tutor.png) |
+
+| Unavailable in edition | No machine or tutor | Battle Points tutor |
+| --- | --- | --- |
+| ![FireRed Dive](screenshots/sources/44-obtain-unavailable.png) | ![FireRed Tackle](screenshots/sources/45-obtain-level-up.png) | ![Emerald Soft-Boiled](screenshots/sources/48-emerald-frontier.png) |
+
+| Ruby Waterfall | Emerald Waterfall | Yellow Ice Beam |
+| --- | --- | --- |
+| ![Cave of Origin item](screenshots/sources/46-ruby-waterfall.png) | ![Gift from Wallace](screenshots/sources/47-emerald-waterfall.png) | ![Celadon Mart roof gift](screenshots/sources/49-yellow-drink.png) |
+
+| Crystal tutor | Weekly gift |
+| --- | --- |
+| ![Crystal Flamethrower](screenshots/sources/50-crystal-tutor-source.png) | ![Crystal Return](screenshots/sources/51-crystal-weekly.png) |

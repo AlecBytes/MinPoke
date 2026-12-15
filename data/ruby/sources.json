@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "unavailable": {},
+  "sources": {
+    "aerial-ace": [
+      {"kind": "gym", "place": "Fortree Gym", "area": "area-1321", "detail": "Defeat Winona.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "attract": [
+      {"kind": "gift", "place": "Verdanturf Contest Hall", "area": null, "detail": "Talk to the girl in the lobby.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "blizzard": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 5500, "currency": "money", "repeat": "repeatable"}
+    ],
+    "brick-break": [
+      {"kind": "gift", "place": "Sootopolis house", "area": "area-354", "detail": "Talk to the Black Belt.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "bulk-up": [
+      {"kind": "gym", "place": "Dewford Gym", "area": "area-433", "detail": "Defeat Brawly.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "bullet-seed": [
+      {"kind": "gift", "place": "Route 104", "area": "area-396", "detail": "Talk to the boy.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "calm-mind": [
+      {"kind": "gym", "place": "Mossdeep Gym", "area": "area-353", "detail": "Defeat Tate and Liza.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "cut": [
+      {"kind": "gift", "place": "Cutter's house, Rustboro", "area": "area-834", "detail": "Talk to the Cutter.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dig": [
+      {"kind": "gift", "place": "Fossil Maniac's house", "area": "area-406", "detail": "On Route 114. Talk to the boy inside.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dive": [
+      {"kind": "gift", "place": "Steven's house, Mossdeep", "area": "area-769", "detail": "Visit Steven at home.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "double-team": [
+      {"kind": "hidden", "place": "Route 113", "area": "area-405", "detail": "Not visible on the map. The Itemfinder helps.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "coins", "place": "Mauville Game Corner", "area": null, "detail": "Coin Case needed.", "cost": 1500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "dragon-claw": [
+      {"kind": "found", "place": "Meteor Falls B1F back room", "area": "area-359", "detail": "Surf and Waterfall are needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "earthquake": [
+      {"kind": "found", "place": "Seafloor Cavern", "area": "area-376", "detail": "Deepest room.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "facade": [
+      {"kind": "gym", "place": "Petalburg Gym", "area": "area-350", "detail": "Defeat Norman.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fire-blast": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 5500, "currency": "money", "repeat": "repeatable"}
+    ],
+    "flamethrower": [
+      {"kind": "coins", "place": "Mauville Game Corner", "area": null, "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "flash": [
+      {"kind": "gift", "place": "Granite Cave 1F", "area": "area-361", "detail": "Talk to the hiker.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fly": [
+      {"kind": "gift", "place": "Route 119", "area": "area-411", "detail": "Defeat your rival.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "focus-punch": [
+      {"kind": "found", "place": "Route 115", "area": "area-407", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "frustration": [
+      {"kind": "gift", "place": "Pacifidlog house", "area": "area-434", "detail": "Lead with a Pokemon below 50 friendship.", "cost": 0, "currency": null, "repeat": "weekly"}
+    ],
+    "giga-drain": [
+      {"kind": "gift", "place": "Route 123", "area": "area-415", "detail": "Show the girl a Grass type in your party.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "hail": [
+      {"kind": "found", "place": "Shoal Cave ice room", "area": "area-1206", "detail": "Visit at low tide.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "hidden-power": [
+      {"kind": "gift", "place": "Fortree house", "area": "area-1321", "detail": "Guess which hand holds the coin three times in a row.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Slateport market", "area": "area-351", "detail": "Opens after the Secret Power gift on Route 111.", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "hyper-beam": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 7500, "currency": "money", "repeat": "repeatable"}
+    ],
+    "ice-beam": [
+      {"kind": "found", "place": "Abandoned Ship B1F", "area": "area-389", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "coins", "place": "Mauville Game Corner", "area": null, "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "iron-tail": [
+      {"kind": "found", "place": "Meteor Falls 1F", "area": "area-356", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "light-screen": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "overheat": [
+      {"kind": "gym", "place": "Lavaridge Gym", "area": "area-787", "detail": "Defeat Flannery.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "protect": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "psychic": [
+      {"kind": "found", "place": "Victory Road B1F", "area": "area-383", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "coins", "place": "Mauville Game Corner", "area": null, "detail": "Coin Case needed.", "cost": 3500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "rain-dance": [
+      {"kind": "found", "place": "Abandoned Ship hidden rooms", "area": "area-389", "detail": "Dive is needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "reflect": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "rest": [
+      {"kind": "gift", "place": "Lilycove house", "area": "area-352", "detail": "Talk to the sleepy man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "return": [
+      {"kind": "gift", "place": "Pacifidlog house", "area": "area-434", "detail": "Lead with a Pokemon that has 150+ friendship.", "cost": 0, "currency": null, "repeat": "weekly"},
+      {"kind": "gift", "place": "Prof. Cozmo's, Fallarbor", "area": null, "detail": "Give Prof. Cozmo the Meteorite.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "roar": [
+      {"kind": "gift", "place": "Route 114", "area": "area-406", "detail": "Talk to the gentleman.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-smash": [
+      {"kind": "gift", "place": "Mauville house", "area": null, "detail": "Talk to the man inside.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-tomb": [
+      {"kind": "gym", "place": "Rustboro Gym", "area": "area-834", "detail": "Defeat Roxanne.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "safeguard": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "sandstorm": [
+      {"kind": "found", "place": "Route 111 desert", "area": "area-403", "detail": "Go-Goggles needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "secret-power": [
+      {"kind": "shop", "place": "Slateport market", "area": "area-351", "detail": "Opens after the Secret Power gift on Route 111.", "cost": 3000, "currency": "money", "repeat": "repeatable"},
+      {"kind": "gift", "place": "Route 111", "area": "area-403", "detail": "Talk to the Secret Power man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "shadow-ball": [
+      {"kind": "found", "place": "Mt. Pyre 6F", "area": "area-373", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "shock-wave": [
+      {"kind": "gym", "place": "Mauville Gym", "area": null, "detail": "Defeat Wattson.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "skill-swap": [
+      {"kind": "found", "place": "Mt. Pyre exterior", "area": "area-374", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sludge-bomb": [
+      {"kind": "gift", "place": "Dewford Hall", "area": "area-433", "detail": "Defeat Norman, then talk to the Sludge Bomb man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "snatch": [
+      {"kind": "gift", "place": "S.S. Tidal cabin", "area": null, "detail": "Talk to the passenger.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "solar-beam": [
+      {"kind": "found", "place": "Safari Zone northwest", "area": "area-429", "detail": "Mach Bike needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "steel-wing": [
+      {"kind": "gift", "place": "Granite Cave, Steven", "area": null, "detail": "Deliver the Letter to Steven.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "strength": [
+      {"kind": "gift", "place": "Rusturf Tunnel", "area": "area-360", "detail": "Clear the rocks with Rock Smash.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sunny-day": [
+      {"kind": "found", "place": "Scorched Slab, Route 120", "area": null, "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "surf": [
+      {"kind": "gift", "place": "Wally's house, Petalburg", "area": "area-350", "detail": "Defeat Norman.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "taunt": [
+      {"kind": "gift", "place": "Trick House, Route 110", "area": "area-402", "detail": "Solve the fifth puzzle. Six badges needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thief": [
+      {"kind": "gift", "place": "Oceanic Museum, Slateport", "area": "area-351", "detail": "Talk to the remaining grunt.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder": [
+      {"kind": "shop", "place": "Lilycove Dept Store 4F", "area": "area-352", "detail": "", "cost": 5500, "currency": "money", "repeat": "repeatable"}
+    ],
+    "thunderbolt": [
+      {"kind": "gift", "place": "Mauville City", "area": null, "detail": "Switch off the New Mauville generator for Wattson.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "coins", "place": "Mauville Game Corner", "area": null, "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "torment": [
+      {"kind": "gift", "place": "Slateport Contest Hall", "area": "area-351", "detail": "Talk to the sailor.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "toxic": [
+      {"kind": "found", "place": "Fiery Path", "area": "area-367", "detail": "Strength is needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "water-pulse": [
+      {"kind": "gym", "place": "Sootopolis Gym", "area": "area-354", "detail": "Defeat Wallace.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "waterfall": [
+      {"kind": "found", "place": "Cave of Origin B3F", "area": "area-381", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ]
+  }
+}
