@@ -182,12 +182,14 @@ def run(core, rom, output, multi_game=False):
     emu = Emulator(core, rom)
     font = font_dictionary()
     output.mkdir(parents=True, exist_ok=True)
+    captures = set()
 
     def check(expected, name=None):
         rgb = emu.rgb()
         content = screen_text(rgb, font)
         if name:
             png(output / (name + ".png"), rgb)
+            captures.add(name)
         assert expected in content, f"{expected!r} missing from\n{content}"
         return rgb
 
@@ -208,6 +210,15 @@ def run(core, rom, output, multi_game=False):
         if shot:
             check(text, shot)
         press("Start")
+
+    def obtain(move, *expected, shot=None):
+        """Open Where to Obtain for a move, starting from any page."""
+        press(*["B"] * 8, *["Up"] * 5, "Down", "Down", "A")
+        query(move)
+        press("A", "Left")
+        check("Where to Obtain", shot)
+        for text in expected:
+            check(text)
 
     emu.frames(100)
     home = check("MinPoke", "01-home")
@@ -311,6 +322,22 @@ def run(core, rom, output, multi_game=False):
     check("Overview")
     press("Left")
     check("No verified locations")
+    obtain("GIGA DRAIN", "Celadon Gym", "Gym reward / One time only", "TM19", "Defeat Erika.",
+           shot="38-obtain-gym")
+    press("A")
+    check("Celadon City", "39-obtain-area")
+    press("B")
+    check("Defeat Erika.")
+    obtain("ROAR", "Ground item / One time only")
+    press("Down")
+    check("1000 Pok" + chr(233) + "dollars", "40-obtain-shop")
+    obtain("THUNDERBOLT", "4000 coins", shot="41-obtain-coins")
+    obtain("SURF", "HM03", "Safari Zone secret house", shot="42-obtain-hm")
+    obtain("MIMIC", "Move tutor / One time only", "Costs one Poke Doll.", shot="43-obtain-tutor")
+    obtain("DIVE", "HM08 cannot be obtained", shot="44-obtain-unavailable")
+    obtain("TACKLE", "No TM, HM or move tutor", "Level-up", shot="45-obtain-level-up")
+    press("A")
+    check("Known compatible")
     print(f"{emu.version}: {len(emu.transitions)} visible transitions, "
           f"{min(emu.transitions)}–{max(emu.transitions)} frames after input")
     emu.close()
@@ -338,6 +365,12 @@ def run(core, rom, output, multi_game=False):
             check(form, f"{index}-{edition.lower()}-deoxys")
             press("Left")
             check("Birth Island" if edition in {"LeafGreen", "Emerald"} else "Trade from an event game")
+            if edition == "Ruby":
+                obtain("WATERFALL", "Cave of Origin B3F", shot="46-ruby-waterfall")
+            if edition == "Emerald":
+                obtain("WATERFALL", "Talk to Wallace", shot="47-emerald-waterfall")
+                obtain("SOFT-BOILED", "Repeatable", "16 Battle Points", shot="48-emerald-frontier")
+                press("B")
             press("B", "B", "R", "A")
         check("Gen 1")
         for index, edition in enumerate(("Red", "Blue", "Yellow"), 33):
@@ -369,6 +402,9 @@ def run(core, rom, output, multi_game=False):
                 press("B")
             else:
                 check("Trade from another edition")
+            if edition == "Yellow":
+                obtain("ICE BEAM", "Fresh Water.", shot="49-yellow-drink")
+                press("B")
             press("B", "B", "R", "A")
         check("Gen 2")
         for index, edition in enumerate(("Gold", "Silver", "Crystal"), 24):
@@ -407,10 +443,12 @@ def run(core, rom, output, multi_game=False):
         press("A")
         check("???", "32-curse")
         check("Status")
+        obtain("FLAMETHROWER", "Goldenrod City", "4000 coins", shot="50-crystal-tutor-source")
+        obtain("RETURN", "Once per week", shot="51-crystal-weekly")
         press("B", "B", "R", "A", "Down", "A")
         assert check("FireRed field guide") == home, "Switching back did not reset the FireRed home frame"
     emu.close()
-    print(f"Repeated boot, save-state restore and {'43' if multi_game else '18'} native screenshots passed: {output}")
+    print(f"Repeated boot, save-state restore and {len(captures)} native screenshots passed: {output}")
 
 
 def main():

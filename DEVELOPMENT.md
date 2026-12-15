@@ -34,6 +34,7 @@ Edition-specific data sources, audits and known limitations:
 - [Generation I](docs/GEN1.md)
 - [Generation II](docs/GEN2.md)
 - [Generation III](docs/FIRERED-DATA.md)
+- [TM, HM and move tutor sources](docs/MOVE-SOURCES.md)
 
 ## Architecture and project structure
 

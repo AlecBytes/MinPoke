@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "unavailable": {},
+  "sources": {
+    "bide": [
+      {"kind": "gym", "place": "Pewter Gym", "area": null, "detail": "Defeat Brock.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "blizzard": [
+      {"kind": "found", "place": "Pokemon Mansion B1F", "area": "pokemon-mansion-b1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "body-slam": [
+      {"kind": "found", "place": "S.S. Anne 1F cabin", "area": null, "detail": "Before the ship sails.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "bubble-beam": [
+      {"kind": "gym", "place": "Cerulean Gym", "area": "cerulean-city", "detail": "Defeat Misty.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "counter": [
+      {"kind": "gift", "place": "Celadon Mart 3F", "area": "celadon-city", "detail": "Talk to the clerk.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "cut": [
+      {"kind": "gift", "place": "S.S. Anne captain", "area": null, "detail": "Help the captain before the ship sails.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dig": [
+      {"kind": "gift", "place": "Cerulean City", "area": "cerulean-city", "detail": "Defeat the Rocket behind the robbed house.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "double-edge": [
+      {"kind": "found", "place": "Rocket Hideout B3F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "double-team": [
+      {"kind": "found", "place": "Safari Zone West", "area": "safari-zone-west", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 1000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "dragon-rage": [
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 3300, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "dream-eater": [
+      {"kind": "gift", "place": "Viridian City", "area": "viridian-city", "detail": "Talk to the sleepy fisher.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "earthquake": [
+      {"kind": "found", "place": "Silph Co. 10F", "area": null, "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "egg-bomb": [
+      {"kind": "found", "place": "Safari Zone East", "area": "safari-zone-east", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "explosion": [
+      {"kind": "found", "place": "Victory Road 3F", "area": "victory-road-3f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fire-blast": [
+      {"kind": "gym", "place": "Cinnabar Gym", "area": "cinnabar-island", "detail": "Defeat Blaine.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fissure": [
+      {"kind": "gym", "place": "Viridian Gym", "area": "viridian-city", "detail": "Defeat Giovanni.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "flash": [
+      {"kind": "gift", "place": "Route 2 gate", "area": "route-2", "detail": "Own 10 species, then talk to Oak's aide.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fly": [
+      {"kind": "gift", "place": "Route 16 house", "area": "route-16", "detail": "Talk to the girl. Cut is needed to reach the house.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "horn-drill": [
+      {"kind": "found", "place": "Rocket Hideout B2F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "hyper-beam": [
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 5500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "ice-beam": [
+      {"kind": "gift", "place": "Celadon Mart roof", "area": "celadon-city", "detail": "Give the thirsty girl a Fresh Water.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mega-drain": [
+      {"kind": "gym", "place": "Celadon Gym", "area": "celadon-city", "detail": "Defeat Erika.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mega-kick": [
+      {"kind": "found", "place": "Victory Road 2F", "area": "victory-road-2f", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "mega-punch": [
+      {"kind": "found", "place": "Mt. Moon B2F", "area": "mt-moon-b2f", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "metronome": [
+      {"kind": "gift", "place": "Cinnabar Lab", "area": "cinnabar-island", "detail": "Talk to the scientist.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mimic": [
+      {"kind": "gift", "place": "Copycat's house, Saffron", "area": null, "detail": "Give Copycat a Poke Doll.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "pay-day": [
+      {"kind": "found", "place": "Route 12", "area": "route-12", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "psychic": [
+      {"kind": "gift", "place": "Mr. Psychic's, Saffron", "area": null, "detail": "Talk to Mr. Psychic.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "psywave": [
+      {"kind": "gym", "place": "Saffron Gym", "area": null, "detail": "Defeat Sabrina.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rage": [
+      {"kind": "found", "place": "Route 15", "area": "route-15", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "razor-wind": [
+      {"kind": "found", "place": "Rocket Hideout B4F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "reflect": [
+      {"kind": "found", "place": "Power Plant", "area": "power-plant", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 1000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "rest": [
+      {"kind": "found", "place": "S.S. Anne B1F cabin", "area": null, "detail": "Before the ship sails.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-slide": [
+      {"kind": "gift", "place": "Celadon Mart roof", "area": "celadon-city", "detail": "Give the thirsty girl a Soda Pop.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "seismic-toss": [
+      {"kind": "found", "place": "Route 25", "area": "route-25", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "self-destruct": [
+      {"kind": "gift", "place": "Silph Co. 2F", "area": null, "detail": "Talk to the Silph worker.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "skull-bash": [
+      {"kind": "found", "place": "Safari Zone North", "area": "safari-zone-north", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sky-attack": [
+      {"kind": "found", "place": "Victory Road 1F", "area": "victory-road-1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "soft-boiled": [
+      {"kind": "gift", "place": "Celadon City", "area": "celadon-city", "detail": "Talk to the old man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "solar-beam": [
+      {"kind": "found", "place": "Pokemon Mansion B1F", "area": "pokemon-mansion-b1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "strength": [
+      {"kind": "gift", "place": "Warden's house, Fuchsia", "area": "fuchsia-city", "detail": "Return the Gold Teeth found in the Safari Zone.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "submission": [
+      {"kind": "found", "place": "Victory Road 2F", "area": "victory-road-2f", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "substitute": [
+      {"kind": "coins", "place": "Celadon Game Corner", "area": "celadon-game-corner", "detail": "Prize room. Coin Case needed.", "cost": 7700, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "surf": [
+      {"kind": "gift", "place": "Safari Zone secret house", "area": "safari-zone-west", "detail": "Reach the house before the Safari Game ends.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "swift": [
+      {"kind": "gift", "place": "Route 12 gate 2F", "area": "route-12", "detail": "Talk to the girl upstairs.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "swords-dance": [
+      {"kind": "found", "place": "Silph Co. 7F", "area": "silph-co-7f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "take-down": [
+      {"kind": "found", "place": "Silph Co. 5F", "area": null, "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Mart 2F", "area": "celadon-city", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "teleport": [
+      {"kind": "found", "place": "Route 9", "area": "route-9", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder": [
+      {"kind": "found", "place": "Power Plant", "area": "power-plant", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder-wave": [
+      {"kind": "found", "place": "Route 24", "area": "route-24", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunderbolt": [
+      {"kind": "gym", "place": "Vermilion Gym", "area": "vermilion-city", "detail": "Defeat Lt. Surge.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "toxic": [
+      {"kind": "gym", "place": "Fuchsia Gym", "area": "fuchsia-city", "detail": "Defeat Koga.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "tri-attack": [
+      {"kind": "gift", "place": "Celadon Mart roof", "area": "celadon-city", "detail": "Give the thirsty girl a Lemonade.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "water-gun": [
+      {"kind": "found", "place": "Mt. Moon 1F", "area": "mt-moon-1f", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "whirlwind": [
+      {"kind": "found", "place": "Route 4", "area": "route-4", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ]
+  }
+}

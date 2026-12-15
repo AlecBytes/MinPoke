@@ -30,6 +30,7 @@ All eleven original English game editions are included in a single standalone GB
 - Pokémon stats, evolution requirements, learnsets, and defensive type matchups.
 - Generation-specific type charts and offensive and defensive matchups.
 - Move details, TM/HM lists, and compatible Pokémon.
+- Where to obtain each TM, HM, and move tutor, with prices and requirements.
 - Locations, known wild encounters, and version availability notes.
 - Controller-friendly navigation and offline operation.
 
@@ -43,7 +44,7 @@ All eleven original English game editions are included in a single standalone GB
 
 MinPoke uses the rules and data for the selected game, not the latest Pokémon generation. Generation I uses a single Special stat; the Johto games include both New and Old Pokédex orders.
 
-See [Generation I](docs/GEN1.md), [Generation II](docs/GEN2.md), and [Generation III](docs/FIRERED-DATA.md) for detailed coverage and known limitations. Pokédex membership does not necessarily mean a Pokémon can be caught in that edition.
+See [Generation I](docs/GEN1.md), [Generation II](docs/GEN2.md), and [Generation III](docs/FIRERED-DATA.md) for detailed coverage and known limitations, and [move sources](docs/MOVE-SOURCES.md) for TM, HM, and tutor locations. Pokédex membership does not necessarily mean a Pokémon can be caught in that edition.
 
 ## Getting started
 

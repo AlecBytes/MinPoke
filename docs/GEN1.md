@@ -30,6 +30,8 @@ The original English cartridges have 72 evolution links each. Red and Blue have 
 - Yellow Pikachu learns Thunderbolt at 26. Red and Blue Pikachu learn Swift there. The starter refuses a Thunder Stone in Yellow. A traded Pikachu can evolve. Yellow Charizard gains Fly compatibility. Yellow offers Bulbasaur in Cerulean at Pikachu happiness 147+, Charmander on Route 24 and Squirtle in Vermilion after the Thunder Badge.
 - Red has Ekans, Blue has Sandshrew and Yellow has seven NPC trades including [Cubone for Machoke](https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_trades), which evolves on arrival. Mew is event or trade only. Gift, prize, trade and fossil listings do not imply simultaneous access in one playthrough.
 
+TM and HM locations, prices and conditions are listed in [move sources](MOVE-SOURCES.md).
+
 ## Encounter limits
 
 All 55 land tables per game and 3 / 3 / 8 Surf tables match the pinned CSVs by area, species, level and weight. Rock Tunnel CSV floors B1F/B2F map to cartridge 1F/B1F. The two Red/Blue sea routes share a table. Land and Surf use 51, 51, 39, 25, 25, 25, 13, 13, 11 and 3 outcomes per 256. The detail screen shows the exact combined fraction and a rounded percentage. Percentages describe encounters after the method succeeds. Rounding can change the displayed sum.

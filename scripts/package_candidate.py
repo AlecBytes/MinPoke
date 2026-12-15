@@ -75,7 +75,7 @@ def verify_candidate(output, revision, rom_hash):
                 for pack in DEFAULT_PACKS:
                     edition = pack.name
                     required.update(f"minpoke/data/{edition}/{name}.json"
-                                    for name in ("manifest", "pokemon", "details", "guide"))
+                                    for name in ("manifest", "pokemon", "details", "guide", "sources"))
                 for member in source:
                     required.discard(member.name)
                 if required:

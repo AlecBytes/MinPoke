@@ -29,6 +29,35 @@ def rejects(pack, label):
     raise AssertionError(f"Accepted malformed input: {label}")
 
 
+def test_source_tables(root):
+    """Malformed acquisition data must not reach the ROM."""
+    pack = root / "sources"
+    shutil.copytree(ROOT / "data/firered", pack)
+    path = pack / "sources.json"
+    original = path.read_text(encoding="utf-8")
+
+    def change(label, edit):
+        data = json.loads(original)
+        edit(data, data["sources"]["giga-drain"])
+        path.write_text(json.dumps(data), encoding="utf-8")
+        rejects(pack, label)
+
+    change("dangling source area", lambda data, rows: rows[0].update(area="area-missing"))
+    change("unknown source move", lambda data, rows: data["sources"].update(missing=rows))
+    change("unknown source kind", lambda data, rows: rows[0].update(kind="guess"))
+    change("price without currency", lambda data, rows: rows[0].update(cost=100))
+    change("shop without price", lambda data, rows: rows[0].update(kind="shop"))
+    change("overlong place", lambda data, rows: rows[0].update(place="x" * 29))
+    change("overlong detail", lambda data, rows: rows[0].update(detail="word " * 30))
+    change("uncovered machine", lambda data, rows: data["sources"].pop("giga-drain"))
+    change("empty source list", lambda data, rows: rows.clear())
+    change("uncovered tutor", lambda data, rows: data["sources"].pop("mimic"))
+    change("source without compatibility", lambda data, rows: data["sources"].update(tackle=rows))
+    change("obtainable and unavailable", lambda data, rows: data["unavailable"].update({"giga-drain": "No."}))
+    path.write_text(original, encoding="utf-8")
+    compile_pack(pack)
+
+
 def main():
     work = ROOT / ".work"
     work.mkdir(exist_ok=True)
@@ -37,6 +66,7 @@ def main():
         firered = ROOT / "data/firered"
         host_test([firered], root)
         host_test(DEFAULT_PACKS, root, 4)
+        test_source_tables(root)
         first = (root / "include/compiled_pack.hpp").read_bytes()
         write_registry(DEFAULT_PACKS, root / "repeat.hpp")
         assert first == (root / "repeat.hpp").read_bytes()

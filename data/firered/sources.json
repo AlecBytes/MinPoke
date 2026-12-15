@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "unavailable": {"dive": "HM08 cannot be obtained in this edition."},
+  "sources": {
+    "aerial-ace": [
+      {"kind": "found", "place": "Route 9", "area": "area-303", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "attract": [
+      {"kind": "found", "place": "Route 24", "area": "area-314", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "blast-burn": [
+      {"kind": "tutor", "place": "Cape Brink house", "area": "area-514", "detail": "Lead with Charizard at maximum friendship. Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "blizzard": [
+      {"kind": "found", "place": "Pokemon Mansion B1F", "area": "area-344", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "body-slam": [
+      {"kind": "tutor", "place": "Four Island house", "area": "area-562", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "brick-break": [
+      {"kind": "found", "place": "S.S. Anne 1F cabin", "area": "area-461", "detail": "Before the ship sails.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "bulk-up": [
+      {"kind": "found", "place": "Silph Co. 7F", "area": "area-764", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "bullet-seed": [
+      {"kind": "found", "place": "Mt. Moon 1F", "area": "area-290", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "calm-mind": [
+      {"kind": "gym", "place": "Saffron Gym", "area": null, "detail": "Defeat Sabrina.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "counter": [
+      {"kind": "tutor", "place": "Celadon Dept Store 3F", "area": "area-283", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "cut": [
+      {"kind": "gift", "place": "S.S. Anne captain", "area": "area-461", "detail": "Help the captain before the ship sails.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dig": [
+      {"kind": "gift", "place": "Cerulean City", "area": "area-281", "detail": "Defeat the Rocket behind the robbed house.", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 2000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "double-edge": [
+      {"kind": "tutor", "place": "Victory Road 2F", "area": "area-332", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "double-team": [
+      {"kind": "found", "place": "Safari Zone west", "area": "area-348", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dragon-claw": [
+      {"kind": "found", "place": "Victory Road 1F", "area": "area-331", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "dream-eater": [
+      {"kind": "tutor", "place": "Viridian City", "area": "area-280", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "earthquake": [
+      {"kind": "gym", "place": "Viridian Gym", "area": "area-280", "detail": "Defeat Giovanni.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "explosion": [
+      {"kind": "tutor", "place": "Mt. Ember exterior", "area": "area-488", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "facade": [
+      {"kind": "gift", "place": "Memorial Pillar", "area": "area-520", "detail": "Leave a Lemonade at the memorial.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fire-blast": [
+      {"kind": "gym", "place": "Cinnabar Gym", "area": "area-279", "detail": "Defeat Blaine.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "flamethrower": [
+      {"kind": "coins", "place": "Celadon Prize Corner", "area": "area-1300", "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "flash": [
+      {"kind": "gift", "place": "Route 2 east building", "area": null, "detail": "Own 10 species, then talk to Oak's aide.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "fly": [
+      {"kind": "gift", "place": "Route 16 house", "area": "area-309", "detail": "Talk to the girl. Cut is needed to reach the house.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "focus-punch": [
+      {"kind": "found", "place": "Silph Co. 5F", "area": null, "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "frenzy-plant": [
+      {"kind": "tutor", "place": "Cape Brink house", "area": "area-514", "detail": "Lead with Venusaur at maximum friendship. Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "frustration": [
+      {"kind": "found", "place": "Rocket Hideout B3F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "giga-drain": [
+      {"kind": "gym", "place": "Celadon Gym", "area": "area-283", "detail": "Defeat Erika.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "hail": [
+      {"kind": "found", "place": "Victory Road 2F", "area": "area-332", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "hidden-power": [
+      {"kind": "pickup", "place": "Pickup ability", "area": null, "detail": "5% of Pickup finds at any level.", "cost": 0, "currency": null, "repeat": "repeatable"}
+    ],
+    "hydro-cannon": [
+      {"kind": "tutor", "place": "Cape Brink house", "area": "area-514", "detail": "Lead with Blastoise at maximum friendship. Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "hyper-beam": [
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 7500, "currency": "money", "repeat": "repeatable"}
+    ],
+    "ice-beam": [
+      {"kind": "coins", "place": "Celadon Prize Corner", "area": "area-1300", "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "iron-tail": [
+      {"kind": "coins", "place": "Celadon Prize Corner", "area": "area-1300", "detail": "Coin Case needed.", "cost": 3500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "light-screen": [
+      {"kind": "gift", "place": "Celadon Dept Store roof", "area": "area-283", "detail": "Give the thirsty girl a Fresh Water.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mega-kick": [
+      {"kind": "tutor", "place": "Route 4", "area": "area-298", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mega-punch": [
+      {"kind": "tutor", "place": "Route 4", "area": "area-298", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "metronome": [
+      {"kind": "tutor", "place": "Cinnabar Lab", "area": "area-833", "detail": "Research room. Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "mimic": [
+      {"kind": "tutor", "place": "Copycat's house, Saffron", "area": null, "detail": "Costs one Poke Doll.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "overheat": [
+      {"kind": "found", "place": "Victory Road 3F", "area": "area-333", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "protect": [
+      {"kind": "found", "place": "Power Plant", "area": "area-330", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "psychic": [
+      {"kind": "gift", "place": "Mr. Psychic's, Saffron", "area": null, "detail": "Talk to Mr. Psychic.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rain-dance": [
+      {"kind": "found", "place": "Route 15", "area": "area-308", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "reflect": [
+      {"kind": "gift", "place": "Celadon Dept Store roof", "area": "area-283", "detail": "Give the thirsty girl a Lemonade.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rest": [
+      {"kind": "found", "place": "S.S. Anne B1F cabin", "area": "area-461", "detail": "Before the ship sails.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "return": [
+      {"kind": "gift", "place": "Route 12 north gate 2F", "area": "area-276", "detail": "Talk to the girl upstairs.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "roar": [
+      {"kind": "found", "place": "Route 4", "area": "area-298", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 1000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "rock-slide": [
+      {"kind": "tutor", "place": "Rock Tunnel B1F", "area": "area-293", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-smash": [
+      {"kind": "gift", "place": "Ember Spa, Kindle Road", "area": "area-512", "detail": "Talk to the old man.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "rock-tomb": [
+      {"kind": "gym", "place": "Pewter Gym", "area": null, "detail": "Defeat Brock.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "safeguard": [
+      {"kind": "gift", "place": "Celadon Dept Store roof", "area": "area-283", "detail": "Give the thirsty girl a Soda Pop.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sandstorm": [
+      {"kind": "found", "place": "Victory Road 2F", "area": "area-332", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "secret-power": [
+      {"kind": "found", "place": "Route 25", "area": "area-315", "detail": "", "cost": 0, "currency": null, "repeat": "once"},
+      {"kind": "shop", "place": "Celadon Dept Store 2F", "area": "area-283", "detail": "", "cost": 3000, "currency": "money", "repeat": "repeatable"}
+    ],
+    "seismic-toss": [
+      {"kind": "tutor", "place": "Pewter Museum 1F", "area": null, "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "shadow-ball": [
+      {"kind": "coins", "place": "Celadon Prize Corner", "area": "area-1300", "detail": "Coin Case needed.", "cost": 4500, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "shock-wave": [
+      {"kind": "gym", "place": "Vermilion Gym", "area": "area-282", "detail": "Defeat Lt. Surge.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "skill-swap": [
+      {"kind": "found", "place": "Route 12", "area": "area-276", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sludge-bomb": [
+      {"kind": "found", "place": "Rocket Warehouse", "area": null, "detail": "On Five Island. Two passwords are needed.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "snatch": [
+      {"kind": "found", "place": "Rocket Hideout B4F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "soft-boiled": [
+      {"kind": "tutor", "place": "Celadon City", "area": "area-283", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "solar-beam": [
+      {"kind": "found", "place": "Pokemon Mansion B1F", "area": "area-344", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "steel-wing": [
+      {"kind": "found", "place": "Safari Zone north", "area": "area-347", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "strength": [
+      {"kind": "gift", "place": "Warden's house, Fuchsia", "area": "area-284", "detail": "Return the Gold Teeth found in the Safari Zone.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "substitute": [
+      {"kind": "tutor", "place": "Fuchsia City", "area": "area-284", "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "sunny-day": [
+      {"kind": "found", "place": "Safari Zone east", "area": "area-346", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "surf": [
+      {"kind": "gift", "place": "Safari Zone secret house", "area": "area-348", "detail": "Reach the house before the Safari Game ends.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "swords-dance": [
+      {"kind": "tutor", "place": "Seven Island", "area": null, "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "taunt": [
+      {"kind": "found", "place": "Rocket Hideout B2F", "area": null, "detail": "Below the Celadon Game Corner.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thief": [
+      {"kind": "found", "place": "Mt. Moon B2F", "area": "area-327", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder": [
+      {"kind": "found", "place": "Power Plant", "area": "area-330", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunder-wave": [
+      {"kind": "tutor", "place": "Silph Co. 2F", "area": null, "detail": "Free.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "thunderbolt": [
+      {"kind": "coins", "place": "Celadon Prize Corner", "area": "area-1300", "detail": "Coin Case needed.", "cost": 4000, "currency": "coins", "repeat": "repeatable"}
+    ],
+    "torment": [
+      {"kind": "found", "place": "Silph Co. 4F", "area": null, "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "toxic": [
+      {"kind": "gym", "place": "Fuchsia Gym", "area": "area-284", "detail": "Defeat Koga.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "water-pulse": [
+      {"kind": "gym", "place": "Cerulean Gym", "area": "area-281", "detail": "Defeat Misty.", "cost": 0, "currency": null, "repeat": "once"}
+    ],
+    "waterfall": [
+      {"kind": "found", "place": "Icefall Cave 1F", "area": "area-497", "detail": "", "cost": 0, "currency": null, "repeat": "once"}
+    ]
+  }
+}
